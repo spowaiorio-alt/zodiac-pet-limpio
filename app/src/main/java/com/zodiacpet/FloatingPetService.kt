@@ -104,7 +104,7 @@ class FloatingPetService : Service() {
 
     private val lifeAnimationTask = object : Runnable {
         override fun run() {
-            if (::petView.isInitialized && !dragging && !reactionActive && !PetTime.isReducedEffects(this)) {
+            if (::petView.isInitialized && !dragging && !reactionActive && !!PetTime.isReducedEffects(this@FloatingPetService)) {
                 when (Random.nextInt(100)) {
                     in 0..44 -> blinkPet()
                     in 45..79 -> breathePet()
