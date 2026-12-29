@@ -1,0 +1,21 @@
+ZODIAC PET - FASE 6
+UNIVERSO EXPLORABLE, EXPEDICIONES, HABITACION Y VESTUARIO
+
+NUEVO EN ESTA FASE
+1. Cinco planetas con identidad, elemento y descripción propios: Luminara, Nereida, Silvara, Ignis y Nebular.
+2. Desbloqueo progresivo de mundos según expediciones completadas.
+3. Hasta tres expediciones por día y coste de 10 puntos de energía por viaje.
+4. Recompensas de monedas, experiencia y posibilidad de encontrar cristales.
+5. Descubrimientos persistentes por planeta.
+6. Nueva misión diaria de exploración y dos logros acumulativos.
+7. Personalización de habitación con cuatro estilos, compras con monedas y selección persistente.
+8. Accesorios equipables: corona de estrellas, alas de aurora y bufanda lunar.
+9. Los accesorios equipados aparecen también en la mascota flotante.
+10. Los datos se guardan localmente con SharedPreferences y funcionan sin conexión.
+
+NOTAS
+- Esta fase amplía la base de las fases anteriores; no sustituye el proyecto por una demo.
+- No se integraron todavía Firebase, Google Play Billing ni AdMob: requieren configuración de cuentas y claves reales.
+- La habitación se administra desde la interfaz de la app; todavía no es una escena 3D.
+- Se verificó la integridad del ZIP, la estructura XML del manifiesto y la sintaxis Kotlin de PetUniverse con compilador y stubs. No se ejecutó una compilación Android completa porque este entorno no dispone de Android SDK/Gradle.
+- La compilación definitiva debe realizarse en GitHub Actions antes de instalar el APK.

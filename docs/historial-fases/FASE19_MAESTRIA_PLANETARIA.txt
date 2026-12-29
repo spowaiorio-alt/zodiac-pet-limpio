@@ -1,0 +1,16 @@
+ZODIAC PET — FASE 19
+MAESTRÍA PLANETARIA Y RECOMPENSAS DE EXPLORACIÓN
+
+NOVEDADES
+- Cada planeta contiene tres secretos únicos que pueden descubrirse mediante expediciones.
+- Al completar los tres hallazgos de un planeta, se desbloquea automáticamente su maestría.
+- La maestría entrega una recompensa única: 30 monedas, 1 cristal y 25 puntos de experiencia.
+- La recompensa queda registrada por planeta y no puede cobrarse dos veces.
+- El resultado de la expedición informa claramente cuándo se completa una maestría.
+- El bestiario muestra el progreso de cada mundo y marca los planetas dominados.
+- El panel del universo muestra cuántas maestrías se han completado.
+- Se conservan los descubrimientos, criaturas y progresos existentes.
+
+VALIDACIÓN
+- Revisar integridad del ZIP y estructura del proyecto.
+- La compilación Android integral y la prueba en dispositivo siguen pendientes de GitHub Actions.

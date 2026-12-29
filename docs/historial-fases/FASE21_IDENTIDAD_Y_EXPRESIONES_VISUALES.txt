@@ -1,0 +1,15 @@
+ZODIAC PET — FASE 21
+IDENTIDAD DE ESPECIES Y EXPRESIONES VISUALES
+
+CAMBIOS
+- Parpadeo dibujado en los ojos sin deformar el cuerpo.
+- Detalles de alas y plumas para criaturas aladas y evoluciones avanzadas.
+- Marcas secundarias diferenciadas para Fénix, Dragón, Ciervo, Búho y Ballena.
+- Detalles cromáticos por familia de criatura y expresión emocionada enriquecida.
+- Renderizado vectorial nativo, sin dependencias ni imágenes pesadas.
+
+VALIDACIÓN
+- Se conservan las preferencias y datos existentes.
+- El servicio flotante utiliza el nuevo parpadeo localizado.
+- No se agregan permisos ni dependencias externas.
+- La compilación Android completa sigue pendiente de GitHub Actions.

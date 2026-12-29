@@ -1,0 +1,10 @@
+ZODIAC PET — FASE 13
+
+Economía local del jugador:
+- Monedas y gemas separadas del estado individual de cada criatura.
+- Recompensa de 3 gemas gratuitas al alcanzar rachas de 7, 14, 21... días consecutivos.
+- Tienda de cosméticos con comprobación de saldo y bloqueo de compras duplicadas.
+- Monedero visible y cosméticos adquiridos reflejados en inventario.
+
+No se activan compras reales, suscripciones, AdMob ni Google Play Billing en esta fase.
+No se promete sincronización entre dispositivos: las preferencias se mantienen en el guardado local y pueden incluirse en el respaldo local.

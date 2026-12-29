@@ -1,0 +1,15 @@
+ZODIAC PET — FASE 14
+
+Personalización visual vinculada a cada criatura:
+- Cosméticos de aura: polvo estelar, luz lunar y estela de cometa.
+- Los cosméticos comprados pueden equiparse y quitarse desde la tienda de gemas.
+- El aura equipada se representa en la mascota flotante mediante un símbolo visual ligero.
+- Cada criatura guarda su propio cosmético equipado mediante su ID permanente.
+- Los accesorios de la mascota (corona, alas y bufanda) también se guardan por criatura.
+- Los cosméticos adquiridos y las apariencias equipadas quedan incluidos en el respaldo local porque se guardan en las preferencias del juego.
+- La tienda requiere que ya haya nacido una criatura para poder probar/equipar las auras.
+
+Límites de esta fase:
+- La representación usa símbolos y elementos nativos livianos; todavía no son modelos 3D ni animaciones gráficas finales.
+- La decoración de habitación continúa siendo una configuración compartida del jugador.
+- No se activan compras reales ni anuncios.

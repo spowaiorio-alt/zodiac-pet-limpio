@@ -1,0 +1,10 @@
+ZODIAC PET — PAQUETE ORDENADO
+
+Subí el CONTENIDO de esta carpeta a la raíz del repositorio GitHub.
+No anides esta carpeta dentro del repositorio.
+
+Esta versión consolida la carpeta completa `zodiac-pet-fase20` como proyecto activo
+y elimina las copias antiguas/alternativas que estaban al mismo nivel.
+
+Después de cargar: Commit changes -> Actions -> Build Zodiac Pet APK.
+No instales el APK hasta que la ejecución de Actions termine correctamente.

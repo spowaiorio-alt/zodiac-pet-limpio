@@ -1,0 +1,9 @@
+FASE 11 — RESPALDO Y RECUPERACIÓN DEL PROGRESO
+
+- Se incorpora exportación de todos los datos locales de Zodiac Pet a un archivo JSON mediante el selector de documentos de Android.
+- Se incorpora restauración desde un archivo JSON elegido por el usuario.
+- El respaldo conserva tipos de datos, colecciones de identificadores y estadísticas individuales de cada criatura.
+- Se valida formato, versión y suma SHA-256 antes de modificar los datos existentes.
+- La restauración requiere confirmación y avisa que reemplazará el progreso actual.
+- Se limita el tamaño de archivo aceptado para evitar lecturas desproporcionadas.
+- La copia es local y manual: todavía no existe sincronización en la nube ni respaldo automático.

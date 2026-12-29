@@ -1,0 +1,10 @@
+ZODIAC PET — FASE 15
+
+- Ciclo ambiental local de cuatro etapas: amanecer, día, atardecer y noche.
+- Saludos, mensajes y símbolo ambiental adaptados a la hora del dispositivo.
+- Se recuerda el último planeta visitado como ambiente actual.
+- La mascota flotante muestra el símbolo del cielo y del planeta activo.
+- Modo opcional de efectos reducidos que desactiva animaciones decorativas periódicas para ahorrar batería y recursos.
+- No requiere conexión, permisos nuevos ni servicios de fondo adicionales.
+
+La fase añade una representación ambiental ligera basada en emojis y fondos nativos; no equivale todavía a escenarios gráficos 3D ni a paisajes animados completos.

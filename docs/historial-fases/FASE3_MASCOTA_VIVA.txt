@@ -1,0 +1,23 @@
+ZODIAC PET — FASE 3: IDENTIDAD VISUAL DE LA MASCOTA
+
+Esta fase parte del proyecto completo de la Fase 2.
+
+Cambios incluidos:
+- La mascota flotante consulta la criatura zodiacal guardada en PetZodiac.
+- Cada especie muestra un símbolo visual distinto.
+- El color elegido al nacer determina el degradado del fondo.
+- La rareza determina el color y grosor del borde.
+- Las expresiones siguen reflejando sueño, hambre, felicidad y afecto.
+- La descripción de accesibilidad informa especie, rareza y elemento.
+- Se conservan las animaciones, el movimiento, el arrastre y las reacciones existentes.
+
+IMPORTANTE:
+La apariencia se genera con elementos nativos de Android y emojis como una primera integración ligera.
+Todavía no es el arte 3D final ni una animación esquelética. Es una base funcional para conectar
+los futuros modelos e ilustraciones de cada especie sin exigir recursos gráficos pesados.
+
+VALIDACIÓN REALIZADA EN ESTA ENTREGA:
+- Se comprobó la estructura del proyecto y la presencia de los archivos de la Fase 2.
+- Se verificó el XML del Manifest y la integridad del ZIP.
+- No se ejecutó una compilación Android en este entorno porque no hay Android SDK/Gradle instalados.
+Por eso, la compilación debe confirmarse con GitHub Actions antes de instalar el APK.

@@ -1,0 +1,9 @@
+ZODIAC PET - FASE 5: IDENTIDAD VIVA DE CADA EVOLUCION
+
+Esta fase profundiza las evoluciones de la Fase 4. La mascota realiza gestos distintos segun su rama: Guardian (pulso afectuoso), Aventurero (giro y salto), Fuego (impulso), Agua (balanceo), Tierra (balanceo suave), Aire (vuelo) y Cosmico (destello/rotacion).
+
+Las animaciones usan ViewPropertyAnimator y propiedades nativas de Android; no agregan motores 3D, librerias ni recursos pesados. Se ejecutan de forma ocasional mientras la mascota esta quieta y se detienen durante el arrastre o las reacciones.
+
+La rama y la etapa de evolucion siguen guardadas en SharedPreferences. Esta fase no borra el progreso existente.
+
+Validacion: revisar el workflow android.yml en GitHub Actions despues de subir el proyecto. No se declara compilacion confirmada hasta que esa accion termine en verde.

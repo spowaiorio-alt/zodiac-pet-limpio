@@ -1,0 +1,17 @@
+FASE 7 - DIARIO DE EXPLORACION Y RECOMPENSAS
+
+Esta fase amplia el universo ya incluido en la Fase 6 sin reemplazar los sistemas anteriores.
+
+NOVEDADES
+- Cada planeta registra de forma permanente los hallazgos unicos encontrados.
+- El bestiario muestra el diario de exploracion de los cinco planetas.
+- La pantalla del universo informa el total de hallazgos obtenidos y el total disponible.
+- El primer hallazgo nuevo de cada planeta concede 5 monedas adicionales.
+- Las expediciones siguen respetando el limite diario, la energia y los desbloqueos existentes.
+- Los hallazgos se guardan en las preferencias locales del juego.
+
+PRUEBAS REALIZADAS
+- Estructura Kotlin revisada.
+- AndroidManifest.xml validado como XML.
+- Integridad del archivo ZIP comprobada.
+- La compilacion Android debe confirmarse en GitHub Actions; no se afirma que el APK ya haya sido compilado.

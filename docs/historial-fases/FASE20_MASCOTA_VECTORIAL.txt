@@ -1,0 +1,10 @@
+ZODIAC PET — FASE 20
+MASCOTA VECTORIAL Y PRESENCIA VISUAL
+
+Se incorpora ZodiacPetView, un componente Android nativo que dibuja la mascota con Canvas y Paint. El dibujo incluye una órbita mágica, aura suave, cuerpo con gradiente, orejas, cola, alas en especies/evoluciones compatibles, ojos, mejillas, boca y una marca zodiacal luminosa.
+
+La apariencia usa los datos guardados de la criatura activa: especie, color y rareza. La etapa de evolución puede habilitar detalles adicionales. La corona, bufanda y alas de aurora de la habitación se representan como accesorios; los cosméticos equipados activan detalles de aura. Las expresiones de ánimo y las reacciones a victorias/derrotas se representan con cambios de expresión.
+
+La implementación no incorpora imágenes externas ni dependencias gráficas adicionales. Es una primera base vectorial 2D estilizada, no un modelo 3D real. El arte 3D de alta calidad, los sprites/modelos animados y las animaciones faciales avanzadas quedan como siguiente etapa visual.
+
+Validación: ZIP íntegro, XML del manifest parseable y revisión estática de referencias. El entorno de trabajo no dispone de Android SDK/android.jar, por lo que no se puede certificar una compilación Android completa aquí. Debe ejecutarse el workflow de GitHub Actions antes de instalar esta versión.

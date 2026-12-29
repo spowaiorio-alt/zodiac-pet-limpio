@@ -1,0 +1,13 @@
+ZODIAC PET — FASE 8
+
+Esta entrega agrega tres sistemas conectados:
+- Colección con fichas persistentes por criatura y cambio de compañera activa.
+- Nacimiento de criaturas adicionales desbloqueado al nivel 3 por 120 monedas.
+- Perfil local del jugador con fecha de ingreso, progreso, colección y exploraciones.
+- Memoria local de los tres momentos más recientes y nivel de vínculo basado en interacciones.
+
+Compatibilidad y límites actuales:
+- El progreso y las fichas se guardan localmente en SharedPreferences.
+- Las necesidades, monedas, inventario y personalidad siguen siendo compartidos por la cuenta del jugador; no son todavía independientes por criatura.
+- No hay sincronización en la nube en esta fase.
+- La compilación debe verificarse en GitHub Actions antes de instalar.

@@ -1,0 +1,17 @@
+ZODIAC PET - FASE 2: NACIMIENTO ZODIACAL
+
+Esta carpeta contiene el proyecto completo de la fase 1 más la primera integración del sistema de nacimiento zodiacal.
+
+NOVEDADES
+- Cinco huevos iniciales: Solar (Fuego), Lunar (Agua), Cristal (Tierra), Aurora (Aire) y Cósmico (Éter).
+- Opción "Sorpréndeme" para elegir un huevo al azar.
+- Primera criatura con especie, rareza, elemento, color, ojos, marca y don especial.
+- Rarezas: Común, Poco común, Rara, Épica, Legendaria y Celestial.
+- Identidad y colección guardadas en SharedPreferences para persistir al cerrar la app.
+- Bestiario inicial para consultar la criatura descubierta.
+- El nacimiento inicial solo se puede reclamar una vez; evita repetirlo para buscar rarezas.
+
+IMPORTANTE
+- Se conserva el contenido de la fase 1 como base.
+- No se ha podido ejecutar una compilación Android en este entorno porque no hay Gradle/Android SDK configurados.
+- Antes de instalar, subir esta carpeta al repositorio y dejar que GitHub Actions ejecute la compilación. Si falla, compartir el registro del error para corregirlo.

@@ -1,0 +1,13 @@
+ZODIAC PET — FASE 18: DONES DE CRIATURA Y AVENTURAS
+
+Se incorpora PetAbilities, un sistema de dones persistentes ligados al don que ya forma parte de la identidad de cada criatura.
+
+- Los dones influyen realmente en las expediciones: monedas adicionales, experiencia adicional, menor coste de energía o mayor posibilidad de hallar cristales.
+- Los dones también influyen en Atrapa Estrellas: algunas criaturas obtienen monedas o experiencia extra al ganar.
+- La ficha de la criatura activa muestra el nombre y la descripción de su don.
+- Los efectos se calculan a partir de la criatura activa, sin cambiar ni regenerar su identidad guardada.
+- Los costes y probabilidades tienen límites para evitar valores extremos.
+
+Compatibilidad: se mantienen las preferencias y datos de partidas anteriores. Las criaturas con dones antiguos o desconocidos reciben un instinto cósmico equilibrado.
+
+Validación: revisar sintaxis Kotlin, XML y estructura del ZIP. La compilación Android completa sigue pendiente de GitHub Actions porque este entorno no dispone del Android SDK ni de Gradle Wrapper.

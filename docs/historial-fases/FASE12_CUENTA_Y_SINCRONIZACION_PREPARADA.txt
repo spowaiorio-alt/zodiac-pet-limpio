@@ -1,0 +1,20 @@
+ZODIAC PET — FASE 12
+Cuenta opcional y arquitectura de sincronización
+
+- Se conserva el modo invitado y el guardado local como experiencia predeterminada.
+- Se crea una identidad local de instalación sin registrarla como cuenta remota.
+- Se prepara el estado de cuenta Google mediante el UID autenticado de Firebase; no se simula un inicio de sesión.
+- Los metadatos de cuenta se guardan separados del progreso del juego y no se incluyen en los respaldos exportables.
+- Se define un contrato de almacenamiento remoto y un coordinador para consultar, subir y restaurar respaldos.
+- La restauración remota requiere confirmación explícita y valida propietario, formato e integridad mediante PetBackup.
+- Las subidas aceptan una revisión remota esperada para que el proveedor pueda detectar conflictos en vez de sobrescribir silenciosamente.
+- No se agregan claves, tokens, contraseñas ni dependencias Firebase sin configurar.
+
+PENDIENTE PARA ACTIVAR LA NUBE REAL
+1. Crear/proporcionar el proyecto Firebase y registrar la aplicación Android con applicationId com.zodiacpet.
+2. Añadir google-services.json y configurar Authentication con Google.
+3. Añadir las dependencias y el plugin oficial de Firebase compatibles con el proyecto.
+4. Implementar PetCloudGateway con Firestore y reglas de seguridad por UID.
+5. Probar login, cierre de sesión, sincronización, conflictos, recuperación y uso offline en dispositivos reales.
+
+Esta fase prepara la arquitectura; todavía no ofrece inicio de sesión Google ni sincronización efectiva hasta completar la configuración anterior.

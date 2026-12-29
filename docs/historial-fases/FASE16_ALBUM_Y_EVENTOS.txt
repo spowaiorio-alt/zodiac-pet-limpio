@@ -1,0 +1,18 @@
+ZODIAC PET — FASE 16
+PAQUETE DE PROGRESO: ÁLBUM DE MOMENTOS + EVENTO SEMANAL
+
+NOVEDADES
+- Álbum cronológico de recuerdos independiente por criatura.
+- Los momentos se registran desde el sistema de vínculo y las acciones importantes existentes.
+- El álbum conserva hasta 60 entradas por criatura para limitar el almacenamiento.
+- Los recuerdos se guardan en las mismas preferencias locales que incluye el respaldo JSON.
+- Evento semanal local con cuatro objetivos: alimentar 5 veces, jugar 3 veces, acariciar 5 veces y completar una expedición.
+- Recompensa semanal: 50 monedas y 2 gemas.
+- El cobro se valida y se guarda de forma atómica para impedir reclamarlo dos veces durante la misma semana.
+- Nuevos accesos desde la pantalla principal: Álbum de Momentos y Evento Semanal.
+
+ALCANCE Y LIMITACIONES
+- El álbum registra recuerdos escritos; todavía no captura fotografías reales ni genera imágenes de poses.
+- El evento es local y no necesita internet, anuncios ni cuenta.
+- No se han activado compras, sincronización Firebase ni servicios externos.
+- La compilación Android debe verificarse en GitHub Actions.

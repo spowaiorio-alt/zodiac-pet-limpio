@@ -1,0 +1,10 @@
+FASE 10 · RECUERDOS Y VÍNCULO INDIVIDUAL
+
+- Cada criatura conserva sus propias tres memorias recientes.
+- El contador de interacciones y el nivel de vínculo pertenecen a la criatura activa.
+- Cambiar de compañera no mezcla sus recuerdos ni su progreso de vínculo.
+- El perfil mantiene por separado el total de interacciones del jugador.
+- Los recuerdos y contadores anteriores se migran una sola vez a la primera criatura, para no perder el progreso existente.
+- El perfil muestra tanto los momentos compartidos con la criatura actual como el total histórico del jugador.
+
+La información se guarda localmente en SharedPreferences. La sincronización en la nube y las copias de seguridad externas quedan para una etapa posterior.

@@ -1,0 +1,18 @@
+ZODIAC PET — FASE 4: EVOLUCIONES RAMIFICADAS Y VIDA PROPIA
+
+Incluye:
+- Evolución persistente por hitos de nivel (niveles 2, 3 y 4).
+- La rama se decide al llegar al nivel 3 y queda guardada: cariño, juego o afinidad elemental.
+- Ramas con identidad: Guardián del vínculo, Explorador estelar y formas elementales.
+- La mascota muestra el emblema y nombre de su evolución.
+- La evolución se celebra con una animación y un mensaje.
+- Animaciones ligeras de parpadeo, respiración y vuelo con inclinación según el elemento.
+- Se mantienen las animaciones nativas, el movimiento y el consumo reducido de recursos.
+
+La rama se elige usando el historial de acciones ya guardado. Las formas siguen siendo una primera
+representación ligera con símbolos y colores; el arte 3D final y las animaciones esqueléticas quedan
+para una etapa gráfica posterior.
+
+VALIDACIÓN: estructura, sintaxis XML y consistencia del código revisadas estáticamente. No se pudo
+compilar aquí porque este entorno no tiene Android SDK ni Gradle instalados. La compilación final
+debe confirmarse con GitHub Actions antes de instalar.

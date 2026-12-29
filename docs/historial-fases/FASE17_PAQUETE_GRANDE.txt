@@ -1,0 +1,29 @@
+ZODIAC PET - FASE 17: PAQUETE DE PERSONALIDAD, EVOLUCION Y PROGRESION
+
+Esta entrega agrupa varias mejoras relacionadas:
+
+1. PERSONALIDAD CON EFECTO REAL
+- PetMood ahora combina necesidades y temperamento seleccionado.
+- Las personalidades cariñosa, juguetona, tranquila, curiosa y misteriosa tienen mensajes de estado diferentes.
+- El estado mostrado también distingue esos temperamentos cuando las necesidades están equilibradas.
+
+2. EVOLUCIONES RAMIFICADAS POR HABITOS
+- Se conservan las ramas anteriores de vínculo, aventura y elemento.
+- Se agregan ramas por exploración, alimentación, victorias y descanso: Navegante de constelaciones, Guardián de la vida, Campeón astral y Soñador lunar.
+- La rama se decide con las acciones registradas para la criatura activa y queda persistida al desbloquearse.
+
+3. LOGROS ADICIONALES
+- Cartógrafo cósmico: 25 expediciones.
+- Guardián de los sueños: 10 descansos.
+- Cuidador celestial: 50 comidas.
+- Mantienen las recompensas locales de monedas y experiencia del sistema de logros existente.
+
+4. ÁLBUM CON HITOS AUTOMATICOS
+- Al subir de etapa evolutiva se agrega un recuerdo al álbum de esa criatura.
+- Cada expedición agrega su hallazgo al álbum, distinguiendo primeros descubrimientos.
+
+VALIDACION
+- Manifiesto Android parseado como XML.
+- Se verificaron las referencias de las nuevas ramas y logros.
+- ZIP revisado con unzip -t.
+- No se afirma compilación Android: debe ejecutarse el workflow de GitHub Actions con el entorno Android/Gradle.

@@ -1,0 +1,16 @@
+ZODIAC PET — FASE 9
+
+PROGRESO INDIVIDUAL DE CADA CRIATURA
+
+- Hambre, energía, felicidad y afecto separados por criatura.
+- Experiencia y nivel derivados de la experiencia de cada criatura.
+- La mascota principal existente conserva sus valores mediante migración automática.
+- Las nuevas criaturas comienzan con valores propios.
+- Alimentación, juguetes, cristales, minijuegos y expediciones actualizan a la criatura activa.
+- La rama evolutiva y los contadores de cuidados se registran por criatura.
+- Monedas, inventario del jugador y misiones generales siguen siendo compartidos.
+
+VALIDACIÓN
+- XML del manifiesto: pendiente de comprobación en el paquete final.
+- Integridad ZIP: pendiente de comprobación en el paquete final.
+- Compilación Android: requiere GitHub Actions; no se afirma como aprobada.

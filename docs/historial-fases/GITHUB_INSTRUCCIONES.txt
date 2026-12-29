@@ -1,0 +1,11 @@
+ZODIAC PET - ACTUALIZACION FASE 6
+
+1. Descarga el ZIP completo de esta fase.
+2. Descomprime su contenido en tu PC.
+3. Sube los archivos y carpetas al repositorio de GitHub, reemplazando los anteriores cuando GitHub pregunte.
+4. En GitHub abre la pestaña Actions.
+5. Ejecuta o espera el flujo Android CI.
+6. Comprueba que el trabajo assembleDebug termine en verde.
+7. Descarga el artefacto zodiac-pet-debug-apk solo cuando la compilación termine correctamente.
+
+No instales el APK si GitHub Actions informa errores. Comparte el mensaje de error y lo corregimos antes.
