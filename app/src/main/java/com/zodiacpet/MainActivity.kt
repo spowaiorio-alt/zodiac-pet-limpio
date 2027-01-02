@@ -1084,6 +1084,7 @@ ${if (event.claimed) "Recompensa ya reclamada esta semana." else if (event.compl
             room,
             PetTime.getActivePlanetName(this),
             PetTime.getActivePlanetSymbol(this),
+            PetTime.getPeriod(),
             PetZodiac.getCurrent(this),
             prefs.getString("pet_name", "") ?: "",
             PetNeeds.getStats(this)
