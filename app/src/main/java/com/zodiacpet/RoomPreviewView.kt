@@ -15,6 +15,7 @@ import android.view.MotionEvent
 import android.view.animation.LinearInterpolator
 import kotlin.math.min
 import kotlin.math.sin
+import kotlin.math.cos
 
 /**
  * Vista ilustrada y ligera del refugio. Solo representa la personalización ya guardada:
@@ -512,7 +513,8 @@ class RoomPreviewView(context: Context) : View(context) {
         val cx = cw * .55f
         val cy = ch * .79f
         val breathing = sin(idlePhase * Math.PI * 2.0).toFloat()
-        val bob = sin(idlePhase * Math.PI * 2.0).toFloat() * dp(2.1f)
+        val bob = breathing * dp(2.1f)
+        val wingLift = breathing * dp(2.6f)
         val radius = dp(18f + (companionLevel - 1) * 1.2f)
         canvas.save()
         canvas.translate(0f, bob)
@@ -557,9 +559,9 @@ class RoomPreviewView(context: Context) : View(context) {
                 creature.species.contains("Búho", true) -> {
                 val wings = Path().apply {
                     moveTo(cx - radius * .55f, cy + radius * .05f)
-                    cubicTo(cx - radius * 2.1f, cy - radius * 1.5f, cx - radius * 2.0f, cy + radius * .7f, cx - radius * .65f, cy + radius * .65f)
+                    cubicTo(cx - radius * 2.1f, cy - radius * 1.5f - wingLift, cx - radius * 2.0f, cy + radius * .7f - wingLift * .25f, cx - radius * .65f, cy + radius * .65f)
                     moveTo(cx + radius * .55f, cy + radius * .05f)
-                    cubicTo(cx + radius * 2.1f, cy - radius * 1.5f, cx + radius * 2.0f, cy + radius * .7f, cx + radius * .65f, cy + radius * .65f)
+                    cubicTo(cx + radius * 2.1f, cy - radius * 1.5f - wingLift, cx + radius * 2.0f, cy + radius * .7f - wingLift * .25f, cx + radius * .65f, cy + radius * .65f)
                 }
                 paint.style = Paint.Style.STROKE
                 paint.strokeWidth = dp(4f)
@@ -596,8 +598,8 @@ class RoomPreviewView(context: Context) : View(context) {
                 creature.species.contains("Gato", true) || creature.species.contains("Ciervo", true) -> {
                 val tail = Path().apply {
                     moveTo(cx + radius * .72f, cy + radius * .42f)
-                    cubicTo(cx + radius * 1.45f, cy + radius * .9f,
-                        cx + radius * 1.55f, cy - radius * .15f,
+                    cubicTo(cx + radius * 1.45f, cy + radius * .9f + breathing * dp(3f),
+                        cx + radius * 1.55f, cy - radius * .15f + breathing * dp(2f),
                         cx + radius * 1.9f, cy + radius * .1f)
                 }
                 paint.style = Paint.Style.STROKE
@@ -684,9 +686,7 @@ class RoomPreviewView(context: Context) : View(context) {
             "aire" -> Color.rgb(200, 235, 255)
             else -> Color.rgb(210, 184, 255)
         }
-        paint.color = elementTint
-        canvas.drawCircle(cx - radius * 1.65f, cy - radius * .95f, dp(2.1f), paint)
-        canvas.drawCircle(cx + radius * 1.7f, cy - radius * .7f, dp(1.7f), paint)
+        drawElementMotes(canvas, cx, cy, radius, creature.element, elementTint)
 
         // Ojos y expresión simplificados, pero vinculados al estado real.
         paint.color = Color.rgb(38, 28, 57)
@@ -748,6 +748,60 @@ class RoomPreviewView(context: Context) : View(context) {
         }
         paint.textAlign = Paint.Align.LEFT
         canvas.restore()
+    }
+
+
+    private fun drawElementMotes(
+        canvas: Canvas,
+        cx: Float,
+        cy: Float,
+        radius: Float,
+        element: String,
+        tint: Int
+    ) {
+        val phase = idlePhase * Math.PI * 2.0
+        for (i in 0..3) {
+            val angle = phase + i * (Math.PI / 2.0)
+            val orbitX = radius * 1.85f
+            val orbitY = radius * 1.45f
+            val x = cx + cos(angle).toFloat() * orbitX
+            val y = cy - dp(4f) + sin(angle * 1.25).toFloat() * orbitY
+            val pulse = (0.65f + 0.35f * sin(angle * 2.0).toFloat()).coerceIn(.2f, 1f)
+            paint.color = Color.argb((220f * pulse).toInt(), Color.red(tint), Color.green(tint), Color.blue(tint))
+            when (element.lowercase()) {
+                "agua" -> canvas.drawOval(RectF(x - dp(1.5f), y - dp(3f), x + dp(1.5f), y + dp(3f)), paint)
+                "tierra" -> {
+                    canvas.save()
+                    canvas.rotate((i * 45f + idlePhase * 360f), x, y)
+                    canvas.drawOval(RectF(x - dp(3f), y - dp(1.5f), x + dp(3f), y + dp(1.5f)), paint)
+                    canvas.restore()
+                }
+                "aire" -> {
+                    paint.style = Paint.Style.STROKE
+                    paint.strokeWidth = dp(1.2f)
+                    canvas.drawCircle(x, y, dp(2f), paint)
+                    paint.style = Paint.Style.FILL
+                }
+                "fuego" -> {
+                    canvas.drawCircle(x, y, dp(2f + pulse), paint)
+                    canvas.drawCircle(x, y - dp(2.5f), dp(1f), paint)
+                }
+                else -> {
+                    val star = Path().apply {
+                        moveTo(x, y - dp(3f))
+                        lineTo(x + dp(1.4f), y - dp(1.4f))
+                        lineTo(x + dp(3f), y)
+                        lineTo(x + dp(1.4f), y + dp(1.4f))
+                        lineTo(x, y + dp(3f))
+                        lineTo(x - dp(1.4f), y + dp(1.4f))
+                        lineTo(x - dp(3f), y)
+                        lineTo(x - dp(1.4f), y - dp(1.4f))
+                        close()
+                    }
+                    canvas.drawPath(star, paint)
+                }
+            }
+        }
     }
 
     private fun drawAffectionEffect(canvas: Canvas, cw: Float, ch: Float) {
