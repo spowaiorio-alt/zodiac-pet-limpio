@@ -255,12 +255,16 @@ class MainActivity : Activity() {
                     val selected =
                         PetCharacter.personalities[position]
 
-                    PetCharacter.selectPersonality(
-                        this@MainActivity,
-                        selected.id
-                    )
-
-                    refreshPersonality()
+                    val currentId = PetCharacter.getPersonality(this@MainActivity).id
+                    if (currentId != selected.id) {
+                        PetCharacter.selectPersonality(
+                            this@MainActivity,
+                            selected.id
+                        )
+                        refreshAll()
+                    } else {
+                        refreshPersonality()
+                    }
                 }
 
                 override fun onNothingSelected(
