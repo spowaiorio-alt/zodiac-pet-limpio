@@ -324,7 +324,8 @@ class FloatingPetService : Service() {
 
         val reaction = PetCharacter.getReaction(this)
 
-        showMessage("$message $reaction")
+        val speciesMessage = PetCharacter.getSpeciesGreeting(this, petName)
+        showMessage("$message $speciesMessage $reaction")
     }
 
     private fun animatePet() {
