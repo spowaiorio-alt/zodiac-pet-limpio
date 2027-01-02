@@ -215,22 +215,59 @@ class ZodiacPetView(context: Context) : View(context) {
         canvas.save()
         canvas.scale(evolutionScale, evolutionScale, 75f, 82f)
 
-        // Cola visible detrás del cuerpo
+        // Cola adaptada a la anatomía de cada especie.
         paint.style = Paint.Style.STROKE
         paint.strokeCap = Paint.Cap.ROUND
-        paint.strokeWidth = 13f
+        paint.strokeWidth = when {
+            species.contains("Tortuga", true) -> 7f
+            species.contains("Búho", true) -> 8f
+            species.contains("Ballena", true) -> 15f
+            else -> 13f
+        }
         paint.color = base
-        val tail = Path().apply { moveTo(99f, 103f); cubicTo(139f, 112f, 132f, 69f, 111f, 78f) }
+        val tail = Path().apply {
+            when {
+                species.contains("Tortuga", true) -> {
+                    moveTo(101f, 112f); cubicTo(117f, 115f, 121f, 124f, 128f, 120f)
+                }
+                species.contains("Axolote", true) -> {
+                    moveTo(96f, 108f); cubicTo(113f, 110f, 123f, 104f, 132f, 99f)
+                }
+                species.contains("Ballena", true) -> {
+                    moveTo(99f, 103f); cubicTo(127f, 109f, 135f, 93f, 133f, 78f)
+                    moveTo(133f, 78f); cubicTo(124f, 67f, 116f, 70f, 111f, 78f)
+                    moveTo(133f, 78f); cubicTo(143f, 67f, 149f, 72f, 148f, 84f)
+                }
+                species.contains("Ciervo", true) -> {
+                    moveTo(99f, 103f); cubicTo(126f, 112f, 132f, 89f, 120f, 82f)
+                }
+                species.contains("Unicornio", true) -> {
+                    moveTo(99f, 103f); cubicTo(128f, 111f, 139f, 91f, 128f, 78f)
+                }
+                species.contains("Búho", true) -> {
+                    moveTo(99f, 105f); cubicTo(116f, 112f, 119f, 105f, 124f, 99f)
+                }
+                species.contains("Conejito", true) -> {
+                    moveTo(99f, 105f); cubicTo(119f, 111f, 126f, 98f, 118f, 91f)
+                }
+                else -> {
+                    moveTo(99f, 103f); cubicTo(139f, 112f, 132f, 69f, 111f, 78f)
+                }
+            }
+        }
         canvas.save()
         canvas.rotate(motionPhase * 22f, 105f, 90f)
         canvas.drawPath(tail, paint)
-        paint.strokeWidth = 3f
+        paint.strokeWidth = 2.8f
         paint.color = light
         canvas.drawPath(tail, paint)
         canvas.restore()
 
-        // Alas para criaturas aladas y evoluciones avanzadas
-        if (species.contains("Fénix", true) || species.contains("Dragón", true) || species.contains("Grifo", true) || stage >= 3) {
+        // Solo las especies aladas desarrollan alas; crecer no cambia su anatomía.
+        val hasNaturalWings = species.contains("Fénix", true) ||
+            species.contains("Dragón", true) || species.contains("Grifo", true) ||
+            species.contains("Búho", true)
+        if (hasNaturalWings) {
             paint.style = Paint.Style.FILL
             paint.color = lighten(base, 25)
             canvas.save()
