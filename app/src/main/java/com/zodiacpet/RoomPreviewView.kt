@@ -258,10 +258,10 @@ class RoomPreviewView(context: Context) : View(context) {
         }
         companionLevel = stats.level
         companionMood = when {
-            stats.energy < 25 -> "tired"
-            stats.hunger < 20 -> "sad"
-            stats.happiness < 30 -> "sad"
-            stats.happiness > 45 -> when (personalityId) {
+            dayPeriod == "Noche" || stats.energy < 20 -> "tired"
+            stats.hunger < 25 || stats.affection < 25 -> "sad"
+            stats.happiness < 25 -> "sad"
+            stats.happiness >= 45 -> when (personalityId) {
                 "playful" -> "excited"
                 "curious" -> "curious"
                 "mysterious" -> "mystic"
