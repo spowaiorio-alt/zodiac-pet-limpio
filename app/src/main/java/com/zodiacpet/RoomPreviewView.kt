@@ -1,0 +1,187 @@
+package com.zodiacpet
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.graphics.Shader
+import android.graphics.Typeface
+import android.view.View
+import kotlin.math.min
+
+/**
+ * Vista ilustrada y ligera del refugio. Solo representa la personalización ya guardada:
+ * no crea monedas, compras ni modifica el progreso del jugador.
+ */
+class RoomPreviewView(context: Context) : View(context) {
+    private val density = resources.displayMetrics.density
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var roomName = "Refugio estelar"
+    private var decoration = "✨ Estrellas suaves"
+    private var accessory = "Sin accesorio"
+    private var planetName = "Luminara"
+    private var planetSymbol = "🌟"
+
+    private fun dp(value: Float) = value * density
+
+    fun updateRoom(room: RoomState, planet: String, symbol: String) {
+        roomName = room.roomName
+        decoration = room.decoration
+        accessory = room.accessory
+        planetName = planet
+        planetSymbol = symbol
+        invalidate()
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        setMeasuredDimension(width, dp(202f).toInt())
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val w = width.toFloat()
+        val h = height.toFloat()
+        if (w <= 0f || h <= 0f) return
+        val scale = min(w / (340f * density), h / (202f * density))
+        canvas.save()
+        canvas.scale(scale, scale)
+        val cw = w / scale
+        val ch = h / scale
+
+        val cosmic = decoration.contains("cósmico", true) || decoration.contains("observatorio", true)
+        val garden = decoration.contains("jardín", true)
+        val palace = decoration.contains("palacio", true)
+        val top = when {
+            cosmic -> Color.rgb(22, 30, 78)
+            garden -> Color.rgb(24, 67, 68)
+            palace -> Color.rgb(65, 43, 91)
+            else -> Color.rgb(37, 31, 76)
+        }
+        val bottom = when {
+            cosmic -> Color.rgb(62, 42, 112)
+            garden -> Color.rgb(39, 91, 76)
+            palace -> Color.rgb(111, 70, 128)
+            else -> Color.rgb(78, 51, 116)
+        }
+
+        paint.shader = LinearGradient(0f, 0f, 0f, ch, top, bottom, Shader.TileMode.CLAMP)
+        canvas.drawRoundRect(RectF(0f, 0f, cw, ch), dp(18f), dp(18f), paint)
+        paint.shader = null
+
+        // Suelo con perspectiva suave.
+        paint.color = Color.argb(95, 10, 8, 35)
+        val floor = Path().apply {
+            moveTo(0f, ch * .69f); lineTo(cw, ch * .69f)
+            lineTo(cw, ch); lineTo(0f, ch); close()
+        }
+        canvas.drawPath(floor, paint)
+
+        // Ventana panorámica y cielo del planeta activo.
+        val window = RectF(cw * .36f, dp(22f), cw * .76f, ch * .66f)
+        paint.color = Color.argb(210, 13, 15, 49)
+        canvas.drawRoundRect(window, dp(14f), dp(14f), paint)
+        val skyColor = when {
+            planetName.contains("Nereida", true) -> Color.rgb(64, 174, 222)
+            planetName.contains("Silvara", true) -> Color.rgb(87, 190, 137)
+            planetName.contains("Ignis", true) -> Color.rgb(239, 119, 91)
+            planetName.contains("Nebular", true) -> Color.rgb(166, 121, 244)
+            else -> Color.rgb(255, 204, 133)
+        }
+        paint.shader = LinearGradient(window.left, window.top, window.right, window.bottom,
+            Color.rgb(24, 35, 83), skyColor, Shader.TileMode.CLAMP)
+        canvas.drawRoundRect(RectF(window.left + dp(4f), window.top + dp(4f),
+            window.right - dp(4f), window.bottom - dp(4f)), dp(11f), dp(11f), paint)
+        paint.shader = null
+        paint.color = Color.argb(170, 226, 224, 255)
+        canvas.drawLine(window.centerX(), window.top, window.centerX(), window.bottom, paint)
+        canvas.drawLine(window.left, window.centerY(), window.right, window.centerY(), paint)
+        paint.color = skyColor
+        canvas.drawCircle(window.centerX() + dp(24f), window.centerY() - dp(8f), dp(13f), paint)
+        paint.color = Color.argb(150, 255, 255, 255)
+        val starPoints = arrayOf(
+            window.left + dp(18f) to window.top + dp(20f),
+            window.left + dp(48f) to window.top + dp(42f),
+            window.left + dp(83f) to window.top + dp(18f),
+            window.left + dp(118f) to window.top + dp(55f)
+        )
+        starPoints.forEach { (x, y) -> canvas.drawCircle(x, y, dp(1.8f), paint) }
+
+        // Estantería lateral.
+        paint.color = Color.rgb(49, 35, 77)
+        canvas.drawRoundRect(RectF(dp(15f), dp(65f), dp(82f), dp(153f)), dp(7f), dp(7f), paint)
+        paint.color = Color.rgb(178, 137, 103)
+        canvas.drawRect(dp(20f), dp(93f), dp(77f), dp(97f), paint)
+        canvas.drawRect(dp(20f), dp(124f), dp(77f), dp(128f), paint)
+        val bookColors = intArrayOf(Color.rgb(255, 177, 111), Color.rgb(122, 191, 231), Color.rgb(185, 144, 238))
+        bookColors.forEachIndexed { index, color ->
+            paint.color = color
+            val x = dp(25f + index * 14f)
+            canvas.drawRoundRect(RectF(x, dp(72f), x + dp(9f), dp(91f)), dp(2f), dp(2f), paint)
+        }
+        paint.color = Color.rgb(123, 207, 164)
+        canvas.drawOval(RectF(dp(28f), dp(101f), dp(67f), dp(121f)), paint)
+        paint.color = Color.rgb(69, 157, 113)
+        canvas.drawRect(dp(45f), dp(111f), dp(49f), dp(143f), paint)
+
+        // Alfombra central.
+        paint.color = Color.argb(175, 118, 76, 177)
+        canvas.drawOval(RectF(cw * .28f, ch * .72f, cw * .79f, ch * .98f), paint)
+        paint.color = Color.argb(180, 225, 190, 255)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = dp(1.4f)
+        canvas.drawOval(RectF(cw * .34f, ch * .76f, cw * .73f, ch * .94f), paint)
+        paint.style = Paint.Style.FILL
+
+        // Cama/refugio con cojín luminoso.
+        val bed = RectF(cw * .67f, ch * .62f, cw * .94f, ch * .91f)
+        paint.color = Color.rgb(45, 37, 82)
+        canvas.drawRoundRect(bed, dp(12f), dp(12f), paint)
+        paint.color = Color.rgb(130, 100, 188)
+        canvas.drawRoundRect(RectF(bed.left + dp(5f), bed.top + dp(7f),
+            bed.right - dp(5f), bed.bottom - dp(5f)), dp(9f), dp(9f), paint)
+        paint.color = Color.rgb(245, 220, 255)
+        canvas.drawRoundRect(RectF(bed.left + dp(10f), bed.top + dp(10f),
+            bed.right - dp(10f), bed.top + dp(27f)), dp(7f), dp(7f), paint)
+
+        // Cristal decorativo central.
+        val crystal = Path().apply {
+            moveTo(cw * .52f, ch * .57f)
+            lineTo(cw * .56f, ch * .66f)
+            lineTo(cw * .52f, ch * .73f)
+            lineTo(cw * .48f, ch * .66f)
+            close()
+        }
+        paint.color = Color.rgb(133, 222, 255)
+        canvas.drawPath(crystal, paint)
+        paint.color = Color.argb(130, 255, 255, 255)
+        canvas.drawLine(cw * .52f, ch * .59f, cw * .52f, ch * .70f, paint)
+
+        // Nombre del refugio y mundo actual.
+        paint.typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+        paint.textSize = dp(12f)
+        paint.color = Color.rgb(255, 232, 190)
+        canvas.drawText(roomName.uppercase(), dp(14f), ch - dp(12f), paint)
+        paint.textSize = dp(10f)
+        paint.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        paint.color = Color.rgb(226, 218, 255)
+        canvas.drawText("$planetSymbol $planetName", cw - dp(112f), dp(17f), paint)
+
+        if (accessory != "Sin accesorio") {
+            paint.textSize = dp(9f)
+            paint.color = Color.rgb(255, 222, 145)
+            canvas.drawText("✦ $accessory", cw - dp(125f), ch - dp(12f), paint)
+        }
+
+        // Marco fino para darle acabado de tarjeta de juego.
+        paint.color = Color.argb(170, 176, 145, 237)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = dp(1f)
+        canvas.drawRoundRect(RectF(.5f, .5f, cw - .5f, ch - .5f), dp(18f), dp(18f), paint)
+        paint.style = Paint.Style.FILL
+        canvas.restore()
+    }
+}

@@ -45,6 +45,7 @@ class MainActivity : Activity() {
     private lateinit var zodiacText: TextView
     private lateinit var universeText: TextView
     private lateinit var roomText: TextView
+    private lateinit var roomPreview: RoomPreviewView
 
     private val prefs by lazy {
         getSharedPreferences("zodiac_pet_data", MODE_PRIVATE)
@@ -167,11 +168,12 @@ class MainActivity : Activity() {
         }
         val roomTitle = makeTitle("🏡 MI HABITACIÓN Y VESTUARIO")
         roomText = TextView(this).apply {
-            textSize = 15f
-            setTextColor(Color.WHITE)
+            textSize = 14f
+            setTextColor(Color.rgb(218, 211, 245))
             gravity = Gravity.CENTER
-            setPadding(10, 12, 10, 12)
+            setPadding(10, 8, 10, 8)
         }
+        roomPreview = RoomPreviewView(this)
         val roomButton = makeButton("🎨 PERSONALIZAR HABITACIÓN") { showDecorationDialog() }
         val accessoryButton = makeButton("👑 ELEGIR ACCESORIO") { showAccessoryDialog() }
 
@@ -465,7 +467,7 @@ class MainActivity : Activity() {
         ), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
         layout.addView(makePanel(
-            roomTitle, roomText, roomButton, accessoryButton
+            roomTitle, roomPreview, roomText, roomButton, accessoryButton
         ), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
         layout.addView(makePanel(
@@ -1077,7 +1079,12 @@ ${if (event.claimed) "Recompensa ya reclamada esta semana." else if (event.compl
             }
         }
         val room = PetUniverse.getRoom(this)
-        roomText.text = "🏡 ${room.roomName}\n🎨 ${room.decoration}\n👑 ${room.accessory}"
+        roomText.text = "🏡 ${room.roomName}   ·   👑 ${room.accessory}"
+        roomPreview.updateRoom(
+            room,
+            PetTime.getActivePlanetName(this),
+            PetTime.getActivePlanetSymbol(this)
+        )
     }
 
     private fun showEnvironmentSettings() {
