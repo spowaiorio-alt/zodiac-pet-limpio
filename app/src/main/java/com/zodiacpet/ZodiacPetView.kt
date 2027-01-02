@@ -565,7 +565,7 @@ class ZodiacPetView(context: Context) : View(context) {
                 canvas.drawOval(59f, 91f, 91f, 116f, paint)
                 paint.color = Color.rgb(245, 225, 190)
                 for (x in listOf(52f, 63f, 87f, 98f)) {
-                    canvas.drawCircle(x, 79f + if (x == 52f || x == 98f) 3f else 0f, 2.1f, paint)
+                    canvas.drawCircle(x, 79f + (if (x == 52f || x == 98f) 3f else 0f), 2.1f, paint)
                 }
                 paint.color = Color.rgb(105, 65, 65)
                 canvas.drawCircle(75f, 97f, 2.4f, paint)
