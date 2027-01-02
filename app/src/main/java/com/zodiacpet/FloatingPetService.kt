@@ -430,8 +430,8 @@ class FloatingPetService : Service() {
     private fun speciesIdle() {
         if (!::petView.isInitialized || dragging || reactionActive) return
         val creature = PetZodiac.getCurrent(this) ?: return
-        val level = PetNeeds.getStats(this).level
-        val branch = PetEvolution.getState(this, creature, level).branchId
+        val stats = PetNeeds.getStats(this)
+        val branch = PetEvolution.getState(this, creature, stats.level).branchId
 
         petView.stopIdleMotion()
         petView.animate().cancel()
@@ -442,6 +442,21 @@ class FloatingPetService : Service() {
 
         val animator = petView.animate()
         when {
+            stats.energy < 20 || PetTime.isNight() -> {
+                // Con sueño, la mascota baja el ritmo y adopta una postura relajada.
+                animator.translationY(3f).scaleX(1.02f).scaleY(0.96f)
+                    .setDuration(1050)
+            }
+            stats.happiness < 25 || stats.affection < 25 -> {
+                // Si está triste, se recoge suavemente en lugar de hacer un gesto enérgico.
+                animator.rotation(-3f).scaleX(0.97f).scaleY(1.01f)
+                    .setDuration(820)
+            }
+            stats.happiness >= 85 && stats.energy >= 55 -> {
+                // Cuando está feliz y descansada, celebra con un pequeño saltito.
+                animator.translationY(-13f).scaleX(0.96f).scaleY(1.08f)
+                    .setDuration(380)
+            }
             creature.species.contains("Dragón", true) ||
                 creature.species.contains("Fénix", true) ||
                 creature.species.contains("Grifo", true) -> {
