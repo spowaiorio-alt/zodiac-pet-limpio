@@ -105,11 +105,37 @@ class FloatingPetService : Service() {
     private val lifeAnimationTask = object : Runnable {
         override fun run() {
             if (::petView.isInitialized && !dragging && !reactionActive && !PetTime.isReducedEffects(this@FloatingPetService)) {
-                when (Random.nextInt(100)) {
-                    in 0..34 -> blinkPet()
-                    in 35..59 -> breathePet()
-                    in 60..79 -> elementalIdle()
-                    else -> speciesIdle()
+                when (activePersonality) {
+                    "playful" -> when (Random.nextInt(100)) {
+                        in 0..10 -> blinkPet()
+                        in 11..25 -> breathePet()
+                        in 26..55 -> elementalIdle()
+                        else -> speciesIdle()
+                    }
+                    "calm" -> when (Random.nextInt(100)) {
+                        in 0..20 -> blinkPet()
+                        in 21..70 -> breathePet()
+                        in 71..85 -> elementalIdle()
+                        else -> speciesIdle()
+                    }
+                    "curious" -> when (Random.nextInt(100)) {
+                        in 0..20 -> blinkPet()
+                        in 21..35 -> breathePet()
+                        in 36..60 -> elementalIdle()
+                        else -> speciesIdle()
+                    }
+                    "mysterious" -> when (Random.nextInt(100)) {
+                        in 0..15 -> blinkPet()
+                        in 16..30 -> breathePet()
+                        in 31..70 -> elementalIdle()
+                        else -> speciesIdle()
+                    }
+                    else -> when (Random.nextInt(100)) {
+                        in 0..34 -> blinkPet()
+                        in 35..59 -> breathePet()
+                        in 60..79 -> elementalIdle()
+                        else -> speciesIdle()
+                    }
                 }
             }
 
