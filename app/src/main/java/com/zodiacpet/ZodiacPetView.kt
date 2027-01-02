@@ -158,6 +158,8 @@ class ZodiacPetView(context: Context) : View(context) {
             canvas.restore()
             canvas.save()
             canvas.rotate(motionPhase * 19f, 102f, 70f)
+            paint.style = Paint.Style.FILL
+            paint.color = lighten(base, 25)
             canvas.drawPath(wing2, paint)
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = 1.8f
