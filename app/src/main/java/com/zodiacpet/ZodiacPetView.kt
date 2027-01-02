@@ -290,59 +290,123 @@ class ZodiacPetView(context: Context) : View(context) {
             }
             species.contains("Grifo", true) -> {
                 paint.style = Paint.Style.FILL
-                paint.color = Color.rgb(235, 195, 125)
+                // Pico curvo y pecho plumoso: silueta de ave rapaz, no de felino.
+                paint.color = Color.rgb(235, 185, 95)
                 val beak = Path().apply {
-                    moveTo(68f, 82f); lineTo(82f, 82f); lineTo(75f, 99f); close()
+                    moveTo(68f, 78f); cubicTo(72f, 81f, 82f, 80f, 82f, 84f)
+                    cubicTo(81f, 91f, 75f, 98f, 72f, 101f)
+                    cubicTo(75f, 91f, 69f, 89f, 68f, 78f); close()
                 }
                 canvas.drawPath(beak, paint)
                 paint.color = lighten(base, 65)
                 canvas.drawOval(34f, 92f, 116f, 132f, paint)
+                // Plumas superpuestas en el pecho.
+                paint.color = Color.argb(185, 255, 239, 195)
+                for (i in 0..3) {
+                    val x = 57f + i * 12f
+                    val feather = Path().apply {
+                        moveTo(x, 98f); cubicTo(x - 5f, 108f, x - 2f, 116f, x + 2f, 120f)
+                        cubicTo(x + 7f, 110f, x + 5f, 103f, x, 98f); close()
+                    }
+                    canvas.drawPath(feather, paint)
+                }
+                // Garras doradas visibles bajo el cuerpo.
+                paint.color = Color.rgb(245, 195, 95)
+                for (x in listOf(52f, 98f)) {
+                    val talon = Path().apply {
+                        moveTo(x - 5f, 119f); lineTo(x + 5f, 119f)
+                        lineTo(x + 2f, 132f); lineTo(x, 127f); lineTo(x - 2f, 132f); close()
+                    }
+                    canvas.drawPath(talon, paint)
+                }
                 paint.color = rarityColor
                 canvas.drawCircle(75f, 91f, 2.5f, paint)
             }
             species.contains("Unicornio", true) -> {
+                paint.style = Paint.Style.FILL
+                // Cuerno en espiral y crin fluida que cae por un costado.
                 paint.color = Color.rgb(255, 235, 190)
                 val horn = Path().apply {
                     moveTo(69f, 52f); lineTo(75f, 8f); lineTo(82f, 52f); close()
                 }
                 canvas.drawPath(horn, paint)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 2f
                 paint.color = Color.rgb(255, 170, 220)
                 canvas.drawLine(71f, 42f, 79f, 31f, paint)
+                canvas.drawLine(73f, 29f, 77f, 23f, paint)
+                paint.style = Paint.Style.FILL
                 paint.color = Color.rgb(255, 205, 235)
                 canvas.drawOval(38f, 43f, 58f, 69f, paint)
                 canvas.drawOval(92f, 43f, 112f, 69f, paint)
+                val mane = Path().apply {
+                    moveTo(43f, 48f); cubicTo(26f, 58f, 35f, 76f, 24f, 91f)
+                    cubicTo(42f, 87f, 49f, 69f, 55f, 57f); close()
+                    moveTo(48f, 47f); cubicTo(42f, 34f, 51f, 28f, 61f, 39f)
+                    cubicTo(59f, 47f, 55f, 52f, 48f, 47f); close()
+                }
+                paint.color = Color.rgb(255, 150, 215)
+                canvas.drawPath(mane, paint)
+                paint.color = Color.rgb(175, 205, 255)
+                canvas.drawLine(34f, 67f, 29f, 84f, paint)
             }
             species.contains("Axolote", true) -> {
+                // Branquias externas ramificadas, rasgo inconfundible del ajolote.
+                paint.style = Paint.Style.STROKE
+                paint.strokeCap = Paint.Cap.ROUND
+                paint.strokeWidth = 3.2f
                 paint.color = Color.rgb(255, 145, 185)
                 for (side in listOf(-1f, 1f)) {
-                    val x = if (side < 0f) 35f else 115f
+                    val x = if (side < 0f) 39f else 111f
                     for (i in 0..2) {
-                        val y = 66f + i * 10f
-                        canvas.drawCircle(x + side * (i * 2f), y, 4.2f, paint)
-                        canvas.drawCircle(x + side * (i * 2f), y - 3f, 1.5f, paint)
+                        val y = 65f + i * 8f
+                        val gill = Path().apply {
+                            moveTo(x, y + 8f)
+                            cubicTo(x + side * 4f, y + 3f, x + side * 7f, y - 1f, x + side * 10f, y - 5f)
+                            moveTo(x + side * 4f, y + 3f)
+                            lineTo(x + side * 11f, y + 1f)
+                        }
+                        canvas.drawPath(gill, paint)
                     }
                 }
+                paint.style = Paint.Style.FILL
                 paint.color = lighten(base, 70)
                 canvas.drawOval(52f, 93f, 98f, 119f, paint)
+                // Aleta caudal ondulada.
+                paint.color = Color.argb(210, 255, 165, 200)
+                val fin = Path().apply {
+                    moveTo(94f, 108f); cubicTo(112f, 98f, 120f, 105f, 133f, 94f)
+                    cubicTo(128f, 113f, 114f, 121f, 96f, 116f); close()
+                }
+                canvas.drawPath(fin, paint)
                 paint.color = Color.rgb(255, 190, 210)
                 canvas.drawOval(69f, 91f, 81f, 98f, paint)
             }
             species.contains("Tortuga", true) -> {
+                // Caparazón abombado con placas hexagonales y cuatro patas cortas.
+                paint.style = Paint.Style.FILL
                 paint.color = darken(base)
-                canvas.drawOval(39f, 86f, 111f, 130f, paint)
-                paint.color = lighten(base, 75)
-                canvas.drawOval(45f, 91f, 105f, 124f, paint)
+                canvas.drawOval(35f, 85f, 115f, 132f, paint)
+                paint.color = lighten(base, 55)
+                canvas.drawOval(43f, 89f, 107f, 125f, paint)
                 paint.style = Paint.Style.STROKE
                 paint.strokeWidth = 2f
                 paint.color = rarityColor
-                canvas.drawLine(75f, 92f, 75f, 123f, paint)
-                canvas.drawLine(49f, 106f, 101f, 106f, paint)
-                canvas.drawLine(58f, 94f, 58f, 119f, paint)
-                canvas.drawLine(92f, 94f, 92f, 119f, paint)
+                val shell = Path().apply {
+                    moveTo(75f, 91f); lineTo(88f, 97f); lineTo(88f, 110f)
+                    lineTo(75f, 118f); lineTo(62f, 110f); lineTo(62f, 97f); close()
+                    moveTo(62f, 97f); lineTo(50f, 94f); lineTo(45f, 105f); lineTo(62f, 110f)
+                    moveTo(88f, 97f); lineTo(100f, 94f); lineTo(105f, 105f); lineTo(88f, 110f)
+                    moveTo(62f, 110f); lineTo(55f, 121f); lineTo(75f, 125f)
+                    moveTo(88f, 110f); lineTo(95f, 121f); lineTo(75f, 125f)
+                }
+                canvas.drawPath(shell, paint)
                 paint.style = Paint.Style.FILL
                 paint.color = base
-                canvas.drawCircle(42f, 119f, 9f, paint)
-                canvas.drawCircle(108f, 119f, 9f, paint)
+                canvas.drawOval(31f, 111f, 51f, 132f, paint)
+                canvas.drawOval(99f, 111f, 119f, 132f, paint)
+                canvas.drawOval(48f, 119f, 65f, 137f, paint)
+                canvas.drawOval(85f, 119f, 102f, 137f, paint)
             }
             species.contains("Fénix", true) -> {
                 paint.style = Paint.Style.FILL
