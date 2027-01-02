@@ -202,6 +202,7 @@ class RoomPreviewView(context: Context) : View(context) {
         canvas.drawRoundRect(RectF(window.left + dp(4f), window.top + dp(4f),
             window.right - dp(4f), window.bottom - dp(4f)), dp(11f), dp(11f), paint)
         paint.shader = null
+        drawPlanetLandscape(canvas, window)
         paint.color = Color.argb(170, 226, 224, 255)
         canvas.drawLine(window.centerX(), window.top, window.centerX(), window.bottom, paint)
         canvas.drawLine(window.left, window.centerY(), window.right, window.centerY(), paint)
@@ -357,6 +358,121 @@ class RoomPreviewView(context: Context) : View(context) {
         paint.strokeWidth = dp(1f)
         canvas.drawRoundRect(RectF(.5f, .5f, cw - .5f, ch - .5f), dp(18f), dp(18f), paint)
         paint.style = Paint.Style.FILL
+        canvas.restore()
+    }
+
+
+    private fun drawPlanetLandscape(canvas: Canvas, window: RectF) {
+        val left = window.left + dp(4f)
+        val right = window.right - dp(4f)
+        val bottom = window.bottom - dp(4f)
+        canvas.save()
+        canvas.clipRect(left, window.top + dp(4f), right, bottom)
+
+        when {
+            planetName.contains("Nereida", true) -> {
+                paint.color = Color.argb(185, 23, 92, 145)
+                val ocean = Path().apply {
+                    moveTo(left, bottom - dp(24f))
+                    cubicTo(left + dp(42f), bottom - dp(39f), left + dp(82f), bottom - dp(12f), right, bottom - dp(29f))
+                    lineTo(right, bottom); lineTo(left, bottom); close()
+                }
+                canvas.drawPath(ocean, paint)
+                paint.color = Color.argb(190, 165, 238, 255)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = dp(1.8f)
+                for (i in 0..2) {
+                    val y = bottom - dp(13f + i * 9f)
+                    val wave = Path().apply {
+                        moveTo(left + dp(i * 13f), y)
+                        cubicTo(left + dp(38f), y - dp(7f), left + dp(75f), y + dp(7f), right, y - dp(2f))
+                    }
+                    canvas.drawPath(wave, paint)
+                }
+                paint.style = Paint.Style.FILL
+            }
+            planetName.contains("Silvara", true) -> {
+                paint.color = Color.argb(205, 27, 104, 77)
+                val hills = Path().apply {
+                    moveTo(left, bottom - dp(17f))
+                    lineTo(left + dp(38f), bottom - dp(48f))
+                    lineTo(left + dp(68f), bottom - dp(18f))
+                    lineTo(left + dp(108f), bottom - dp(42f))
+                    lineTo(right, bottom - dp(20f))
+                    lineTo(right, bottom); lineTo(left, bottom); close()
+                }
+                canvas.drawPath(hills, paint)
+                paint.color = Color.argb(220, 115, 222, 153)
+                for (i in 0..2) {
+                    val x = left + dp(22f + i * 56f)
+                    val tree = Path().apply {
+                        moveTo(x, bottom - dp(12f))
+                        lineTo(x - dp(9f), bottom - dp(29f))
+                        lineTo(x - dp(3f), bottom - dp(29f))
+                        lineTo(x - dp(7f), bottom - dp(41f))
+                        lineTo(x + dp(7f), bottom - dp(41f))
+                        lineTo(x + dp(3f), bottom - dp(29f))
+                        lineTo(x + dp(9f), bottom - dp(29f))
+                        close()
+                    }
+                    canvas.drawPath(tree, paint)
+                }
+            }
+            planetName.contains("Ignis", true) -> {
+                paint.color = Color.argb(220, 87, 39, 59)
+                val volcano = Path().apply {
+                    moveTo(left, bottom - dp(8f))
+                    lineTo(left + dp(55f), bottom - dp(55f))
+                    lineTo(left + dp(76f), bottom - dp(38f))
+                    lineTo(right, bottom - dp(5f))
+                    lineTo(right, bottom); lineTo(left, bottom); close()
+                }
+                canvas.drawPath(volcano, paint)
+                paint.color = Color.rgb(255, 164, 83)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = dp(2f)
+                val lava = Path().apply {
+                    moveTo(left + dp(55f), bottom - dp(54f))
+                    cubicTo(left + dp(60f), bottom - dp(39f), left + dp(66f), bottom - dp(33f), left + dp(70f), bottom - dp(19f))
+                }
+                canvas.drawPath(lava, paint)
+                paint.style = Paint.Style.FILL
+                paint.color = Color.rgb(255, 213, 130)
+                canvas.drawCircle(left + dp(55f), bottom - dp(58f), dp(2f), paint)
+                canvas.drawCircle(left + dp(75f), bottom - dp(67f), dp(1.5f), paint)
+            }
+            planetName.contains("Nebular", true) -> {
+                paint.color = Color.argb(185, 91, 65, 145)
+                val island = Path().apply {
+                    moveTo(left + dp(9f), bottom - dp(25f))
+                    lineTo(left + dp(36f), bottom - dp(43f))
+                    lineTo(left + dp(66f), bottom - dp(25f))
+                    lineTo(left + dp(55f), bottom - dp(17f))
+                    lineTo(left + dp(22f), bottom - dp(17f))
+                    close()
+                }
+                canvas.drawPath(island, paint)
+                paint.color = Color.argb(210, 197, 168, 255)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = dp(1.5f)
+                canvas.drawArc(left + dp(72f), bottom - dp(73f), left + dp(132f), bottom - dp(22f), 190f, 160f, false, paint)
+                paint.style = Paint.Style.FILL
+                paint.color = Color.rgb(197, 168, 255)
+                canvas.drawCircle(left + dp(102f), bottom - dp(48f), dp(10f), paint)
+            }
+            else -> {
+                paint.color = Color.argb(190, 107, 81, 130)
+                val hills = Path().apply {
+                    moveTo(left, bottom - dp(17f))
+                    cubicTo(left + dp(38f), bottom - dp(48f), left + dp(78f), bottom - dp(8f), right, bottom - dp(30f))
+                    lineTo(right, bottom); lineTo(left, bottom); close()
+                }
+                canvas.drawPath(hills, paint)
+                paint.color = Color.argb(200, 255, 215, 145)
+                canvas.drawCircle(left + dp(28f), bottom - dp(34f), dp(2f), paint)
+                canvas.drawCircle(left + dp(111f), bottom - dp(48f), dp(2f), paint)
+            }
+        }
         canvas.restore()
     }
 
