@@ -187,6 +187,7 @@ class MainActivity : Activity() {
             }
         }
         roomPreview.setOnRoomObjectTapListener { objectId ->
+            roomPreview.animateRoomInteraction(objectId)
             when (objectId) {
                 "bed" -> {
                     PetNeeds.sleep(this)
