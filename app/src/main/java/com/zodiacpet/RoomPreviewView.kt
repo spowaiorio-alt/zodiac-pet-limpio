@@ -244,6 +244,17 @@ class RoomPreviewView(context: Context) : View(context) {
         } else {
             startIdleAnimationIfNeeded()
         }
+        if (effectsReduced) {
+            roomActionAnimator?.cancel()
+            roomActionAnimator = null
+            roomActionOffsetX = 0f
+            roomActionOffsetY = 0f
+            roomActionProgress = 0f
+            roomActionKind = ""
+            affectionAnimator?.cancel()
+            affectionAnimator = null
+            affectionProgress = -1f
+        }
         companionLevel = stats.level
         companionMood = when {
             stats.energy < 25 -> "tired"
