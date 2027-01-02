@@ -216,8 +216,8 @@ class FloatingPetService : Service() {
         }
 
         params = WindowManager.LayoutParams(
-            125,
-            125,
+            160,
+            160,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
             } else {
@@ -651,8 +651,8 @@ class FloatingPetService : Service() {
         val screenWidth = resources.displayMetrics.widthPixels
         val screenHeight = resources.displayMetrics.heightPixels
 
-        val maxX = (screenWidth - 125).coerceAtLeast(0)
-        val maxY = (screenHeight - 180).coerceAtLeast(0)
+        val maxX = (screenWidth - 160).coerceAtLeast(0)
+        val maxY = (screenHeight - 215).coerceAtLeast(0)
 
         val speed = getMovementSpeed()
 
