@@ -45,6 +45,8 @@ class RoomPreviewView(context: Context) : View(context) {
     private var roomActionAnimator: ValueAnimator? = null
     private var roomActionOffsetX = 0f
     private var roomActionOffsetY = 0f
+    private var roomActionProgress = 0f
+    private var roomActionKind = ""
     private var idlePhase = 0f
 
     fun setOnCompanionTapListener(listener: (() -> Unit)?) {
@@ -69,6 +71,8 @@ class RoomPreviewView(context: Context) : View(context) {
             else -> 0f
         }
         roomActionAnimator?.cancel()
+        roomActionKind = objectId
+        roomActionProgress = 0f
         roomActionAnimator = ValueAnimator.ofFloat(0f, 1f, 0f).apply {
             duration = 1050L
             interpolator = AccelerateDecelerateInterpolator()
@@ -76,6 +80,7 @@ class RoomPreviewView(context: Context) : View(context) {
                 val progress = it.animatedValue as Float
                 roomActionOffsetX = targetX * progress
                 roomActionOffsetY = targetY * progress
+                roomActionProgress = progress
                 invalidate()
             }
             start()
@@ -182,6 +187,8 @@ class RoomPreviewView(context: Context) : View(context) {
         roomActionAnimator = null
         roomActionOffsetX = 0f
         roomActionOffsetY = 0f
+        roomActionProgress = 0f
+        roomActionKind = ""
         affectionAnimator?.cancel()
         affectionAnimator = null
         affectionProgress = -1f
@@ -827,6 +834,19 @@ class RoomPreviewView(context: Context) : View(context) {
         paint.textSize = dp(7f)
         paint.color = Color.rgb(224, 216, 255)
         canvas.drawText(creature.species, cx, cy + radius * 2.05f, paint)
+        if (roomActionProgress > .04f) {
+            paint.textAlign = Paint.Align.CENTER
+            paint.textSize = dp(10f)
+            paint.typeface = Typeface.create("sans-serif-bold", Typeface.BOLD)
+            val actionAlpha = (235f * roomActionProgress).toInt().coerceIn(0, 235)
+            paint.color = if (roomActionKind == "bed") {
+                Color.argb(actionAlpha, 220, 224, 255)
+            } else {
+                Color.argb(actionAlpha, 255, 224, 145)
+            }
+            val actionGlyph = if (roomActionKind == "bed") "Zz" else "✦"
+            canvas.drawText(actionGlyph, cx, cy - radius * 1.8f - dp(5f * roomActionProgress), paint)
+        }
         paint.textAlign = Paint.Align.LEFT
 
         // Pequeños gestos ambientales según el ánimo, sin alterar estadísticas.
