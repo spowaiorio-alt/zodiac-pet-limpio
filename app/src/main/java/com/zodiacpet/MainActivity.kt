@@ -216,11 +216,14 @@ class MainActivity : Activity() {
         val startButton = makeButton("DESPERTAR MI MASCOTA") {
             val name = nameInput.text.toString().trim()
 
-            if (name.isNotEmpty()) {
+            if (name.isEmpty()) {
+                showMessage("Primero escribe el nombre de tu mascota.")
+            } else if (!PetZodiac.hasCreature(this)) {
+                showMessage("Primero elige un huevo y completa el nacimiento de tu criatura.")
+                showBirthDialog()
+            } else {
                 savePetName()
                 requestOverlayAndStart()
-            } else {
-                showMessage("Primero escribe el nombre de tu mascota.")
             }
         }
 
@@ -1115,6 +1118,12 @@ ${if (event.claimed) "Recompensa ya reclamada esta semana." else if (event.compl
     }
 
     private fun startPetService() {
+        // Protección adicional: nunca iniciar la mascota flotante sin una criatura nacida.
+        if (!PetZodiac.hasCreature(this)) {
+            showMessage("Tu criatura todavía no nació. Abre un huevo para comenzar.")
+            showBirthDialog()
+            return
+        }
 
         val intent = Intent(this, FloatingPetService::class.java)
 
