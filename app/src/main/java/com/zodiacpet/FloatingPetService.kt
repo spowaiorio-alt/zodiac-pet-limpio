@@ -327,6 +327,8 @@ class FloatingPetService : Service() {
     private fun onPetTouched() {
 
         PetNeeds.pet(this)
+        PetBond.record(this, "Una caricia a la mascota flotante")
+        val progressUpdate = PetProgress.recordAction(this, PetProgress.PET)
 
         lastInteraction = System.currentTimeMillis()
 
@@ -351,7 +353,17 @@ class FloatingPetService : Service() {
         val reaction = PetCharacter.getReaction(this)
 
         val speciesMessage = PetCharacter.getSpeciesGreeting(this, petName)
-        showMessage("$message $speciesMessage $reaction")
+        val rewardMessages = mutableListOf<String>()
+        if (progressUpdate.completedMissions.isNotEmpty()) {
+            rewardMessages.add("Misión: ${progressUpdate.completedMissions.joinToString()}")
+        }
+        if (progressUpdate.unlockedAchievements.isNotEmpty()) {
+            rewardMessages.add("Logro: ${progressUpdate.unlockedAchievements.joinToString()}")
+        }
+        if (progressUpdate.coinsEarned > 0) rewardMessages.add("+${progressUpdate.coinsEarned} monedas")
+        if (progressUpdate.experienceEarned > 0) rewardMessages.add("+${progressUpdate.experienceEarned} XP")
+        val rewardMessage = rewardMessages.takeIf { it.isNotEmpty() }?.joinToString(" · ")
+        showMessage(listOfNotNull("$message $speciesMessage $reaction", rewardMessage).joinToString("\n"))
     }
 
     private fun animatePet() {

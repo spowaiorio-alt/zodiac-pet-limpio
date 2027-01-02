@@ -194,6 +194,7 @@ class MainActivity : Activity() {
                 "bed" -> {
                     PetNeeds.sleep(this)
                     PetBond.record(this, "Descanso en su cama del refugio")
+                    showProgressUpdate(PetProgress.recordAction(this, PetProgress.SLEEP))
                     refreshAll()
                     Toast.makeText(this, "🌙 Tu mascota se acomodó para descansar.", Toast.LENGTH_SHORT).show()
                 }
