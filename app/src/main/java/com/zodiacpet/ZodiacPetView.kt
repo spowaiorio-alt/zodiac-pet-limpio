@@ -706,6 +706,46 @@ class ZodiacPetView(context: Context) : View(context) {
             canvas.drawCircle(88f, 74f, 1.5f, paint)
         }
 
+        // Rasgos faciales secundarios que refuerzan la identidad de cada especie.
+        when {
+            species.contains("Gatito", true) -> {
+                paint.style = Paint.Style.STROKE
+                paint.strokeCap = Paint.Cap.ROUND
+                paint.strokeWidth = 1.4f
+                paint.color = Color.argb(190, 245, 235, 255)
+                canvas.drawLine(43f, 91f, 25f, 87f, paint)
+                canvas.drawLine(44f, 96f, 25f, 98f, paint)
+                canvas.drawLine(107f, 91f, 125f, 87f, paint)
+                canvas.drawLine(106f, 96f, 125f, 98f, paint)
+                paint.style = Paint.Style.FILL
+            }
+            species.contains("Conejito", true) -> {
+                paint.color = Color.WHITE
+                canvas.drawRoundRect(70f, 100f, 75f, 108f, 1.5f, 1.5f, paint)
+                canvas.drawRoundRect(76f, 100f, 81f, 108f, 1.5f, 1.5f, paint)
+                paint.color = Color.argb(90, 255, 145, 175)
+                canvas.drawOval(68f, 99f, 76f, 102f, paint)
+                canvas.drawOval(75f, 99f, 83f, 102f, paint)
+            }
+            species.contains("Ballena", true) -> {
+                paint.color = Color.argb(180, 35, 105, 150)
+                canvas.drawOval(70f, 48f, 80f, 53f, paint)
+                paint.color = Color.argb(150, 255, 255, 255)
+                canvas.drawOval(72f, 48f, 75f, 50f, paint)
+            }
+            species.contains("Axolote", true) -> {
+                paint.style = Paint.Style.STROKE
+                paint.strokeCap = Paint.Cap.ROUND
+                paint.strokeWidth = 1.8f
+                paint.color = Color.rgb(125, 75, 100)
+                canvas.drawArc(66f, 95f, 84f, 105f, 15f, 150f, false, paint)
+                paint.style = Paint.Style.FILL
+                paint.color = Color.argb(150, 255, 255, 255)
+                canvas.drawCircle(67f, 96f, 1.2f, paint)
+                canvas.drawCircle(83f, 96f, 1.2f, paint)
+            }
+        }
+
         // Marca zodiacal luminosa en la frente
         paint.color = Color.rgb(255, 235, 145)
         val star = Path().apply {
