@@ -885,6 +885,59 @@ class ZodiacPetView(context: Context) : View(context) {
             canvas.drawCircle(121f, 119f, 2.2f, paint)
             canvas.drawCircle(23f, 67f, 2.2f, paint)
         }
+        // Motivos elementales flotantes: pequeñas siluetas alrededor de la mascota.
+        paint.color = elementColor
+        when (element.lowercase()) {
+            "fuego" -> {
+                val leftFlame = Path().apply {
+                    moveTo(17f, 82f); cubicTo(7f, 70f, 22f, 66f, 18f, 57f)
+                    cubicTo(32f, 69f, 29f, 77f, 17f, 82f); close()
+                }
+                val rightFlame = Path().apply {
+                    moveTo(133f, 76f); cubicTo(123f, 64f, 138f, 60f, 134f, 51f)
+                    cubicTo(148f, 63f, 145f, 71f, 133f, 76f); close()
+                }
+                canvas.drawPath(leftFlame, paint)
+                canvas.drawPath(rightFlame, paint)
+            }
+            "agua" -> {
+                canvas.drawCircle(18f, 82f, 3f, paint)
+                canvas.drawCircle(132f, 73f, 2.5f, paint)
+                canvas.drawCircle(20f, 56f, 1.8f, paint)
+            }
+            "tierra" -> {
+                val leaf = Path().apply {
+                    moveTo(16f, 82f); cubicTo(4f, 69f, 15f, 62f, 27f, 70f)
+                    cubicTo(26f, 79f, 21f, 83f, 16f, 82f); close()
+                }
+                canvas.drawPath(leaf, paint)
+                canvas.save()
+                canvas.scale(-1f, 1f, 75f, 75f)
+                canvas.drawPath(leaf, paint)
+                canvas.restore()
+            }
+            "aire" -> {
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 1.8f
+                canvas.drawArc(5f, 63f, 30f, 88f, 205f, 230f, false, paint)
+                canvas.drawArc(120f, 48f, 145f, 73f, 25f, 230f, false, paint)
+                paint.style = Paint.Style.FILL
+            }
+            else -> {
+                val mote = Path().apply {
+                    moveTo(18f, 57f); lineTo(21f, 64f); lineTo(28f, 67f)
+                    lineTo(21f, 70f); lineTo(18f, 77f); lineTo(15f, 70f)
+                    lineTo(8f, 67f); lineTo(15f, 64f); close()
+                }
+                canvas.drawPath(mote, paint)
+                canvas.save()
+                canvas.scale(-1f, 1f, 75f, 75f)
+                canvas.drawPath(mote, paint)
+                canvas.restore()
+            }
+        }
+        paint.style = Paint.Style.FILL
+
         if (rarity == "Legendaria" || rarity == "Celestial") {
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = 1.2f
