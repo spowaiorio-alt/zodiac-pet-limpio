@@ -582,37 +582,63 @@ class MainActivity : Activity() {
     }
 
     private fun showBirthDialog() {
-        if (PetZodiac.hasCreature(this)) {
-            showMessage("Tu primera criatura ya nació. ¡Cuídala y descubre nuevas especies en futuras expediciones!")
-            showBestiary()
-            return
-        }
+        val alreadyHasCreature = PetZodiac.hasCreature(this)
+        val current = PetZodiac.getCurrent(this)
 
         val choices = PetZodiac.eggTitles().toMutableList()
         choices.add("🎲 Sorpréndeme · Huevo aleatorio")
+
+        val title = if (alreadyHasCreature) {
+            "🥚 Elegir un nuevo huevo"
+        } else {
+            "✨ Elige tu primer huevo celestial"
+        }
+        val message = if (alreadyHasCreature) {
+            "Tu compañera actual, ${current?.species ?: "criatura"}, se conservará en tu colección. Elegir otro huevo añadirá una nueva criatura y la convertirá en tu compañera activa."
+        } else {
+            "Cada huevo guarda criaturas, colores y dones distintos. Elige el que más te guste o deja que el universo decida."
+        }
+
         AlertDialog.Builder(this)
-            .setTitle("✨ Elige tu huevo celestial")
-            .setMessage("Cada huevo guarda criaturas, colores y dones distintos. Tu elección será permanente.")
+            .setTitle(title)
+            .setMessage(message)
             .setItems(choices.toTypedArray()) { _, which ->
                 val eggId = if (which == PetZodiac.eggTitles().size) null
                     else PetZodiac.eggIdAt(which)
-                val creature = PetZodiac.hatch(this, eggId)
-                if (creature != null) {
-                    refreshZodiac()
+
+                val hatchSelectedEgg = {
+                    val creature = PetZodiac.hatch(this, eggId, allowReplacing = true)
+                    if (creature != null) {
+                        PetBond.record(this, "Nacimiento de ${creature.species}")
+                        refreshZodiac()
+                        AlertDialog.Builder(this)
+                            .setTitle("🌟 ¡Ha nacido una nueva vida!")
+                            .setMessage(
+                                "${creature.symbol} ${creature.species}\\n\\n" +
+                                    "Rareza: ${creature.rarity}\\n" +
+                                    "Elemento: ${creature.element}\\n" +
+                                    "Color: ${creature.color}\\n" +
+                                    "Ojos: ${creature.eyes}\\n" +
+                                    "Marca: ${creature.mark}\\n" +
+                                    "Don: ${creature.gift}\\n\\n" +
+                                    "Tu criatura anterior permanece guardada en la colección."
+                            )
+                            .setPositiveButton("¡Qué maravilla!") { _, _ -> refreshAll() }
+                            .show()
+                    } else {
+                        showMessage("No se pudo completar el nacimiento. Inténtalo nuevamente.")
+                    }
+                }
+
+                if (alreadyHasCreature) {
                     AlertDialog.Builder(this)
-                        .setTitle("🌟 ¡Ha nacido una nueva vida!")
-                        .setMessage(
-                            "${creature.symbol} ${creature.species}\n\n" +
-                                "Rareza: ${creature.rarity}\n" +
-                                "Elemento: ${creature.element}\n" +
-                                "Color: ${creature.color}\n" +
-                                "Ojos: ${creature.eyes}\n" +
-                                "Marca: ${creature.mark}\n" +
-                                "Don: ${creature.gift}\n\n" +
-                                "Su identidad quedó guardada para siempre en este dispositivo."
-                        )
-                        .setPositiveButton("¡Qué maravilla!") { _, _ -> refreshAll() }
+                        .setTitle("✨ Confirmar nuevo nacimiento")
+                        .setMessage("Se añadirá una nueva criatura a tu colección y pasará a ser tu compañera activa. Tu mascota actual y tu progreso se conservarán.")
+                        .setPositiveButton("Abrir huevo") { _, _ -> hatchSelectedEgg() }
+                        .setNegativeButton("Cancelar", null)
                         .show()
+                } else {
+                    hatchSelectedEgg()
                 }
             }
             .setNegativeButton("Más tarde", null)
