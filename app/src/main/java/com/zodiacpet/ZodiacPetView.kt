@@ -116,12 +116,12 @@ class ZodiacPetView(context: Context) : View(context) {
         canvas.drawCircle(128f, 103f, 3f, paint)
 
         // Detalles elementales que distinguen familias de criaturas.
-        val elementColor = when {
-            species.contains("Fénix", true) || species.contains("Dragón", true) -> Color.rgb(255, 165, 75)
-            species.contains("Ballena", true) || species.contains("Lunar", true) -> Color.rgb(120, 220, 255)
-            species.contains("Ciervo", true) || species.contains("Conejito", true) -> Color.rgb(145, 225, 165)
-            species.contains("Búho", true) -> Color.rgb(205, 190, 255)
-            else -> rarityColor
+        val elementColor = when (element.lowercase()) {
+            "fuego" -> Color.rgb(255, 145, 65)
+            "agua" -> Color.rgb(95, 205, 255)
+            "tierra" -> Color.rgb(125, 205, 125)
+            "aire" -> Color.rgb(180, 225, 255)
+            else -> Color.rgb(205, 175, 255)
         }
         paint.style = Paint.Style.FILL
         paint.color = elementColor
