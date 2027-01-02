@@ -480,7 +480,10 @@ class ZodiacPetView(context: Context) : View(context) {
         canvas.drawOval(46f, 34f, 56f, 53f, paint)
         canvas.drawOval(94f, 34f, 104f, 53f, paint)
 
-        // Cuerpo y cabeza con volumen
+        // Respiración sutil: el cuerpo se expande y relaja durante el gesto de reposo.
+        val breathing = motionPhase * 0.018f
+        canvas.save()
+        canvas.scale(1f + breathing, 1f - breathing * 0.45f, 75f, 83f)
         paint.color = Color.argb(100, 25, 20, 65)
         canvas.drawOval(35f, 91f, 115f, 137f, paint)
         paint.shader = RadialGradient(58f, 57f, 65f, intArrayOf(light, base, darken(base)), floatArrayOf(0f, .68f, 1f), Shader.TileMode.CLAMP)
@@ -491,6 +494,7 @@ class ZodiacPetView(context: Context) : View(context) {
         paint.color = rarityColor
         canvas.drawOval(31f, 42f, 119f, 124f, paint)
         paint.style = Paint.Style.FILL
+        canvas.restore()
 
         // Placas, vientre y rasgos anatómicos propios de cada especie.
         when {
