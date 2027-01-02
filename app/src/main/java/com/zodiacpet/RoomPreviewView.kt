@@ -637,6 +637,7 @@ class RoomPreviewView(context: Context) : View(context) {
         val cx = cw * .55f + roomActionOffsetX
         val cy = ch * .79f + roomActionOffsetY
         val breathing = sin(idlePhase * Math.PI * 2.0).toFloat()
+        val earTwitch = sin(idlePhase * Math.PI * 4.0).toFloat() * dp(1.8f)
         val bob = breathing * dp(2.1f)
         val wingLift = breathing * dp(2.6f)
         val radius = dp(18f + (companionLevel - 1) * 1.2f)
@@ -698,11 +699,11 @@ class RoomPreviewView(context: Context) : View(context) {
                 creature.species.contains("Gato", true) -> {
                 val ears = Path().apply {
                     moveTo(cx - radius * .55f, cy - radius * .45f)
-                    lineTo(cx - radius * .9f, cy - radius * 1.65f)
+                    lineTo(cx - radius * .9f, cy - radius * 1.65f - earTwitch)
                     lineTo(cx - radius * .08f, cy - radius * .75f)
                     close()
                     moveTo(cx + radius * .55f, cy - radius * .45f)
-                    lineTo(cx + radius * .9f, cy - radius * 1.65f)
+                    lineTo(cx + radius * .9f, cy - radius * 1.65f + earTwitch)
                     lineTo(cx + radius * .08f, cy - radius * .75f)
                     close()
                 }
@@ -796,11 +797,23 @@ class RoomPreviewView(context: Context) : View(context) {
         paint.style = Paint.Style.FILL
         if (creature.species.contains("Axolote", true)) {
             paint.color = Color.rgb(255, 158, 194)
+            val gillPulse = sin(idlePhase * Math.PI * 2.0).toFloat()
             for (side in listOf(-1f, 1f)) {
                 for (i in 0..2) {
-                    canvas.drawCircle(cx + side * radius * (1.05f + i * .12f),
-                        cy - radius * .18f + i * radius * .18f, dp(2f), paint)
+                    val spread = 1.05f + i * .12f + gillPulse * .035f
+                    val lift = gillPulse * dp(1.2f)
+                    canvas.drawCircle(cx + side * radius * spread,
+                        cy - radius * .18f + i * radius * .18f - lift, dp(2f), paint)
                 }
+            }
+        }
+        if (creature.species.contains("Ballena", true)) {
+            val bubblePhase = (idlePhase * 3f) % 1f
+            paint.color = Color.argb((190f * (1f - bubblePhase)).toInt(), 175, 235, 255)
+            for (i in 0..2) {
+                val rise = (bubblePhase + i * .28f) % 1f
+                canvas.drawCircle(cx - radius * .12f + i * dp(3f),
+                    cy - radius * (1.1f + rise * .85f), dp(1.2f + rise), paint)
             }
         }
 
