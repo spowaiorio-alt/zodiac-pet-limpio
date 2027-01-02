@@ -691,20 +691,25 @@ class ZodiacPetView(context: Context) : View(context) {
         canvas.drawOval(36f, 47f, 91f, 104f, paint)
         paint.shader = null
 
-        // Mejillas expresivas: el tono acompaña el estado emocional actual.
+        // La personalidad también se expresa en el rostro, no solo en el movimiento.
         val cheekColor = when (expression) {
             "excited" -> Color.argb(155, 255, 105, 155)
+            "curious" -> Color.argb(115, 90, 220, 225)
+            "mystic" -> Color.argb(135, 190, 145, 255)
+            "content" -> Color.argb(85, 145, 220, 175)
             "sad" -> Color.argb(65, 125, 175, 255)
             "tired", "sleep" -> Color.argb(75, 155, 145, 205)
             else -> Color.argb(105, 255, 125, 170)
         }
         paint.color = cheekColor
-        canvas.drawCircle(48f, 88f, if (expression == "excited") 9f else 8f, paint)
-        canvas.drawCircle(102f, 88f, if (expression == "excited") 9f else 8f, paint)
+        val cheekSize = if (expression == "excited") 9f else 8f
+        canvas.drawCircle(48f, 88f, cheekSize, paint)
+        canvas.drawCircle(102f, 88f, cheekSize, paint)
         val sleepy = expression == "sleep" || expression == "tired" || eyesClosed
         paint.color = Color.rgb(35, 28, 65)
-        if (sleepy) {
-            paint.style = Paint.Style.STROKE; paint.strokeWidth = 3f
+        if (sleepy || expression == "content") {
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = if (expression == "content") 2.6f else 3f
             canvas.drawArc(47f, 66f, 65f, 81f, 15f, 150f, false, paint)
             canvas.drawArc(85f, 66f, 103f, 81f, 15f, 150f, false, paint)
             paint.style = Paint.Style.FILL
@@ -712,11 +717,12 @@ class ZodiacPetView(context: Context) : View(context) {
             val gazeOffset = when (expression) {
                 "excited" -> -1.2f
                 "sad" -> 1.2f
+                "curious" -> 3.2f
+                "mystic" -> -0.5f
                 else -> 0f
             }
             when {
                 species.contains("Búho", true) -> {
-                    // El búho tiene discos oculares amplios y una mirada nocturna.
                     paint.color = Color.argb(235, 255, 242, 205)
                     canvas.drawOval(44f, 61f, 68f, 88f, paint)
                     canvas.drawOval(82f, 61f, 106f, 88f, paint)
@@ -725,55 +731,69 @@ class ZodiacPetView(context: Context) : View(context) {
                     canvas.drawCircle(95f + gazeOffset, 75f, 7f, paint)
                 }
                 species.contains("Gatito", true) || species.contains("Zorrito", true) || species.contains("Zorro", true) -> {
-                    // Felinos y zorros conservan pupilas verticales características.
                     canvas.drawOval(51f, 64f, 62f, 85f, paint)
                     canvas.drawOval(88f, 64f, 99f, 85f, paint)
                     paint.color = Color.WHITE
-                    canvas.drawCircle(54f, 69f, 2.8f, paint)
-                    canvas.drawCircle(91f, 69f, 2.8f, paint)
+                    canvas.drawCircle(54f + gazeOffset, 69f, 2.8f, paint)
+                    canvas.drawCircle(91f + gazeOffset, 69f, 2.8f, paint)
                 }
                 else -> {
                     canvas.drawOval(48f, 65f, 65f, 84f, paint)
                     canvas.drawOval(85f, 65f, 102f, 84f, paint)
                     paint.color = Color.WHITE
-                    canvas.drawCircle(54f, 69f, 4f, paint)
-                    canvas.drawCircle(91f, 69f, 4f, paint)
+                    canvas.drawCircle(54f + gazeOffset, 69f, 4f, paint)
+                    canvas.drawCircle(91f + gazeOffset, 69f, 4f, paint)
                 }
             }
             paint.color = Color.argb(190, 150, 220, 255)
             canvas.drawCircle(58f + gazeOffset, 79f, 2f, paint)
             canvas.drawCircle(95f + gazeOffset, 79f, 2f, paint)
         }
-        // Cejas sutiles que refuerzan la lectura de cada emoción.
-        if (expression == "sad" || expression == "excited") {
+        // Cejas: curiosidad elevada, alegría abierta y calma relajada.
+        if (expression == "sad" || expression == "excited" || expression == "curious" || expression == "mystic") {
             paint.style = Paint.Style.STROKE
             paint.strokeCap = Paint.Cap.ROUND
             paint.strokeWidth = 2.4f
             paint.color = Color.rgb(65, 48, 92)
-            if (expression == "sad") {
-                canvas.drawLine(48f, 61f, 63f, 65f, paint)
-                canvas.drawLine(87f, 65f, 102f, 61f, paint)
-            } else {
-                canvas.drawArc(47f, 56f, 65f, 66f, 190f, 155f, false, paint)
-                canvas.drawArc(85f, 56f, 103f, 66f, 195f, 155f, false, paint)
+            when (expression) {
+                "sad" -> {
+                    canvas.drawLine(48f, 61f, 63f, 65f, paint)
+                    canvas.drawLine(87f, 65f, 102f, 61f, paint)
+                }
+                "curious" -> {
+                    canvas.drawArc(47f, 54f, 65f, 66f, 190f, 155f, false, paint)
+                    canvas.drawLine(87f, 61f, 102f, 61f, paint)
+                }
+                else -> {
+                    canvas.drawArc(47f, 56f, 65f, 66f, 190f, 155f, false, paint)
+                    canvas.drawArc(85f, 56f, 103f, 66f, 195f, 155f, false, paint)
+                }
             }
             paint.style = Paint.Style.FILL
         }
         paint.color = Color.rgb(85, 45, 80)
         canvas.drawCircle(75f, 91f, 3f, paint)
-        paint.style = Paint.Style.STROKE; paint.strokeWidth = 2f
-        if (expression == "sad") canvas.drawArc(67f, 97f, 83f, 109f, 205f, 130f, false, paint)
-        else if (expression == "excited") canvas.drawOval(69f, 97f, 81f, 108f, paint)
-        else canvas.drawArc(67f, 94f, 83f, 108f, 20f, 140f, false, paint)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 2f
+        when (expression) {
+            "sad" -> canvas.drawArc(67f, 97f, 83f, 109f, 205f, 130f, false, paint)
+            "excited" -> canvas.drawOval(69f, 97f, 81f, 108f, paint)
+            "curious" -> canvas.drawCircle(75f, 103f, 3.2f, paint)
+            else -> canvas.drawArc(67f, 94f, 83f, 108f, 20f, 140f, false, paint)
+        }
         paint.style = Paint.Style.FILL
 
-        if (expression == "excited") {
+        if (expression == "excited" || expression == "mystic") {
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = 2f
-            paint.color = Color.rgb(255, 235, 145)
+            paint.color = if (expression == "mystic") Color.rgb(210, 180, 255) else Color.rgb(255, 235, 145)
             canvas.drawArc(46f, 59f, 66f, 75f, 190f, 155f, false, paint)
             canvas.drawArc(84f, 59f, 104f, 75f, 195f, 155f, false, paint)
             paint.style = Paint.Style.FILL
+            if (expression == "mystic") {
+                canvas.drawCircle(42f, 51f, 2.2f, paint)
+                canvas.drawCircle(108f, 53f, 2.2f, paint)
+            }
         }
 
         // Iris y reflejos adicionales para una mirada más viva.
