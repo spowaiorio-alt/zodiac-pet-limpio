@@ -40,7 +40,7 @@ class RoomPreviewView(context: Context) : View(context) {
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val scale = min(width / (340f * density), height / (202f * density))
-        if (scale <= 0f || companion == null || onCompanionTap == null) return super.onTouchEvent(event)
+        if (scale <= 0f || companion == null || onCompanionTap == null) return false
         val sceneX = event.x / scale
         val sceneY = event.y / scale
         val centerX = (width / scale) * .55f
@@ -53,7 +53,7 @@ class RoomPreviewView(context: Context) : View(context) {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 companionTouchArmed = insidePet
-                return companionTouchArmed || super.onTouchEvent(event)
+                return companionTouchArmed
             }
             MotionEvent.ACTION_UP -> {
                 val shouldPet = companionTouchArmed && insidePet
@@ -62,14 +62,18 @@ class RoomPreviewView(context: Context) : View(context) {
                     performClick()
                     return true
                 }
-                return super.onTouchEvent(event)
+                return false
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (!insidePet) companionTouchArmed = false
+                return companionTouchArmed
             }
             MotionEvent.ACTION_CANCEL -> {
                 companionTouchArmed = false
-                return super.onTouchEvent(event)
+                return false
             }
         }
-        return companionTouchArmed || super.onTouchEvent(event)
+        return companionTouchArmed
     }
 
     override fun performClick(): Boolean {
