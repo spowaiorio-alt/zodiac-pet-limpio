@@ -245,10 +245,19 @@ class MainActivity : Activity() {
         val statsTitle = makeTitle("🌌 MI MASCOTA")
 
         statsText = TextView(this).apply {
-            textSize = 17f
-            setTextColor(Color.WHITE)
+            textSize = 16f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setTextColor(Color.rgb(245, 241, 255))
             gravity = Gravity.CENTER
-            setPadding(10, 20, 10, 20)
+            setPadding(20, 20, 20, 20)
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.rgb(54, 42, 94), Color.rgb(31, 29, 67))
+            ).apply {
+                cornerRadius = 24f
+                setStroke(1, Color.rgb(133, 108, 194))
+            }
+            elevation = 5f
         }
 
         val careTitle = makeTitle("💜 CUIDADOS")
@@ -403,6 +412,12 @@ class MainActivity : Activity() {
 
         layout.addView(title)
         layout.addView(subtitle)
+
+        // Panel principal: la criatura y su progreso aparecen antes que los menús.
+        layout.addView(statsTitle)
+        layout.addView(statsText)
+        layout.addView(startButton)
+
         layout.addView(nameInput)
         layout.addView(saveNameButton)
 
@@ -430,11 +445,6 @@ class MainActivity : Activity() {
         layout.addView(personalityTitle)
         layout.addView(personalitySpinner)
         layout.addView(personalityText)
-
-        layout.addView(startButton)
-
-        layout.addView(statsTitle)
-        layout.addView(statsText)
 
         layout.addView(careTitle)
         layout.addView(feedButton)
