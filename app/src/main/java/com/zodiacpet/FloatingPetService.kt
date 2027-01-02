@@ -331,29 +331,40 @@ class FloatingPetService : Service() {
 
         if (!::petView.isInitialized) return
         petView.stopIdleMotion()
-
-
         petView.animate().cancel()
 
+        // Cada personalidad responde al contacto con un gesto distinto.
         petView.scaleX = 1f
         petView.scaleY = 1f
         petView.rotation = 0f
         petView.translationY = 0f
 
-        petView.animate()
-            .scaleX(1.20f)
-            .scaleY(1.20f)
-            .setDuration(180)
-            .withEndAction {
-                if (::petView.isInitialized) {
-                    petView.animate()
-                        .scaleX(1f)
-                        .scaleY(1f)
-                        .setDuration(180)
-                        .start()
-                }
+        val animator = petView.animate()
+        when (activePersonality) {
+            "playful" -> animator
+                .translationY(-17f).scaleX(0.94f).scaleY(1.12f)
+                .rotation(-5f).setDuration(230)
+            "calm" -> animator
+                .scaleX(1.07f).scaleY(1.07f)
+                .translationY(-2f).setDuration(520)
+            "curious" -> animator
+                .rotation(-10f).translationY(-5f)
+                .scaleX(1.04f).scaleY(1.04f).setDuration(310)
+            "mysterious" -> animator
+                .rotation(8f).scaleX(1.12f).scaleY(0.96f)
+                .translationY(-7f).setDuration(440)
+            else -> animator
+                .scaleX(1.18f).scaleY(1.18f)
+                .translationY(-4f).setDuration(190)
+        }
+
+        animator.withEndAction {
+            if (::petView.isInitialized) {
+                petView.animate().scaleX(1f).scaleY(1f)
+                    .rotation(0f).translationY(0f)
+                    .setDuration(260).start()
             }
-            .start()
+        }.start()
     }
 
     private fun breathePet() {
