@@ -599,6 +599,9 @@ class ZodiacPetView(context: Context) : View(context) {
             }
         }
 
+        // La anatomía gana rasgos propios en cada etapa, además de crecer.
+        drawEvolutionStage(canvas, base, rarityColor)
+
         // Brillo especular: da sensación de material pulido y volumen.
         paint.shader = RadialGradient(51f, 57f, 31f,
             intArrayOf(Color.argb(125, 255, 255, 255), Color.argb(0, 255, 255, 255)),
@@ -774,6 +777,151 @@ class ZodiacPetView(context: Context) : View(context) {
         }
         canvas.restore()
         canvas.restoreToCount(save)
+    }
+
+    /** Cambios anatómicos visibles para bebé, joven, adulto y legendario. */
+    private fun drawEvolutionStage(canvas: Canvas, base: Int, rarityColor: Int) {
+        val currentStage = stage.coerceIn(1, 4)
+        paint.shader = null
+        paint.style = Paint.Style.FILL
+        paint.strokeCap = Paint.Cap.ROUND
+        paint.strokeJoin = Paint.Join.ROUND
+
+        when (currentStage) {
+            1 -> {
+                // Bebé: mechón suave y pequeñas motas de nacimiento.
+                paint.color = lighten(base, 85)
+                val tuft = Path().apply {
+                    moveTo(66f, 48f); cubicTo(62f, 37f, 69f, 34f, 73f, 43f)
+                    cubicTo(77f, 32f, 86f, 38f, 82f, 49f); close()
+                }
+                canvas.drawPath(tuft, paint)
+                paint.color = Color.argb(175, 255, 245, 220)
+                canvas.drawCircle(43f, 91f, 2f, paint)
+                canvas.drawCircle(107f, 91f, 2f, paint)
+            }
+            2 -> {
+                // Joven: pequeñas marcas de crecimiento en hombros y frente.
+                paint.color = rarityColor
+                canvas.drawCircle(39f, 103f, 3f, paint)
+                canvas.drawCircle(111f, 103f, 3f, paint)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 2f
+                canvas.drawArc(59f, 37f, 91f, 57f, 195f, 150f, false, paint)
+            }
+            3 -> {
+                // Adulto: placas y líneas de energía integradas al cuerpo.
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 2.3f
+                paint.color = lighten(base, 75)
+                canvas.drawArc(39f, 88f, 111f, 132f, 18f, 144f, false, paint)
+                canvas.drawLine(48f, 111f, 55f, 117f, paint)
+                canvas.drawLine(102f, 111f, 95f, 117f, paint)
+                paint.style = Paint.Style.FILL
+                paint.color = rarityColor
+                canvas.drawCircle(75f, 43f, 3f, paint)
+            }
+            4 -> {
+                // Legendario: el rasgo principal de cada especie se vuelve majestuoso.
+                paint.color = rarityColor
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 3.2f
+                when {
+                    species.contains("Dragón", true) -> {
+                        val horns = Path().apply {
+                            moveTo(48f, 53f); cubicTo(27f, 37f, 31f, 14f, 20f, 10f)
+                            moveTo(102f, 53f); cubicTo(123f, 37f, 119f, 14f, 130f, 10f)
+                        }
+                        canvas.drawPath(horns, paint)
+                        canvas.drawCircle(20f, 10f, 3f, paint)
+                        canvas.drawCircle(130f, 10f, 3f, paint)
+                    }
+                    species.contains("Ciervo", true) -> {
+                        val antlers = Path().apply {
+                            moveTo(55f, 48f); cubicTo(34f, 29f, 42f, 10f, 30f, 7f)
+                            moveTo(43f, 24f); lineTo(25f, 19f)
+                            moveTo(95f, 48f); cubicTo(116f, 29f, 108f, 10f, 120f, 7f)
+                            moveTo(107f, 24f); lineTo(125f, 19f)
+                        }
+                        canvas.drawPath(antlers, paint)
+                    }
+                    species.contains("Unicornio", true) -> {
+                        canvas.drawLine(75f, 48f, 75f, 3f, paint)
+                        canvas.drawArc(22f, 31f, 128f, 117f, 205f, 130f, false, paint)
+                        paint.strokeWidth = 2f
+                        canvas.drawLine(67f, 15f, 83f, 10f, paint)
+                        canvas.drawLine(69f, 27f, 81f, 22f, paint)
+                    }
+                    species.contains("Axolote", true) -> {
+                        for (side in listOf(-1f, 1f)) {
+                            val x = if (side < 0f) 39f else 111f
+                            for (i in 0..2) {
+                                val y = 64f + i * 8f
+                                val gill = Path().apply {
+                                    moveTo(x, y + 8f)
+                                    cubicTo(x + side * 9f, y + 1f, x + side * 13f, y - 7f, x + side * 17f, y - 10f)
+                                }
+                                canvas.drawPath(gill, paint)
+                            }
+                        }
+                        paint.style = Paint.Style.FILL
+                        canvas.drawCircle(22f, 67f, 3f, paint)
+                        canvas.drawCircle(128f, 67f, 3f, paint)
+                    }
+                    species.contains("Tortuga", true) -> {
+                        canvas.drawOval(39f, 84f, 111f, 133f, paint)
+                        canvas.drawLine(75f, 88f, 75f, 126f, paint)
+                        canvas.drawLine(48f, 103f, 102f, 103f, paint)
+                        paint.style = Paint.Style.FILL
+                        canvas.drawCircle(75f, 104f, 4f, paint)
+                    }
+                    species.contains("Ballena", true) -> {
+                        val spout = Path().apply {
+                            moveTo(69f, 44f); cubicTo(53f, 24f, 62f, 10f, 57f, 4f)
+                            moveTo(75f, 43f); cubicTo(75f, 21f, 88f, 16f, 87f, 4f)
+                            moveTo(81f, 44f); cubicTo(99f, 27f, 102f, 16f, 105f, 9f)
+                        }
+                        canvas.drawPath(spout, paint)
+                        paint.style = Paint.Style.FILL
+                        canvas.drawCircle(57f, 4f, 3f, paint)
+                        canvas.drawCircle(87f, 4f, 3f, paint)
+                        canvas.drawCircle(105f, 9f, 2.5f, paint)
+                    }
+                    species.contains("Fénix", true) -> {
+                        val crown = Path().apply {
+                            moveTo(57f, 48f); cubicTo(43f, 25f, 51f, 8f, 66f, 35f)
+                            cubicTo(69f, 9f, 84f, 7f, 84f, 37f)
+                            cubicTo(98f, 14f, 108f, 30f, 93f, 51f)
+                        }
+                        canvas.drawPath(crown, paint)
+                    }
+                    species.contains("Grifo", true) || species.contains("Búho", true) -> {
+                        val crest = Path().apply {
+                            moveTo(58f, 49f); cubicTo(47f, 28f, 52f, 14f, 67f, 39f)
+                            moveTo(75f, 44f); cubicTo(72f, 17f, 88f, 10f, 91f, 42f)
+                            moveTo(92f, 49f); cubicTo(105f, 27f, 116f, 31f, 105f, 52f)
+                        }
+                        canvas.drawPath(crest, paint)
+                    }
+                    species.contains("Zorrito", true) || species.contains("Zorro", true) || species.contains("Gatito", true) || species.contains("Conejito", true) -> {
+                        val earGlow = Path().apply {
+                            moveTo(47f, 54f); lineTo(39f, 18f); lineTo(61f, 48f)
+                            moveTo(89f, 48f); lineTo(111f, 18f); lineTo(103f, 54f)
+                        }
+                        canvas.drawPath(earGlow, paint)
+                        canvas.drawCircle(39f, 18f, 3f, paint)
+                        canvas.drawCircle(111f, 18f, 3f, paint)
+                    }
+                    else -> {
+                        canvas.drawArc(29f, 22f, 121f, 137f, 205f, 130f, false, paint)
+                        paint.style = Paint.Style.FILL
+                        canvas.drawCircle(75f, 42f, 4f, paint)
+                    }
+                }
+            }
+        }
+        paint.shader = null
+        paint.style = Paint.Style.FILL
     }
 
     /** Insignias y rasgos propios de cada camino evolutivo. */
