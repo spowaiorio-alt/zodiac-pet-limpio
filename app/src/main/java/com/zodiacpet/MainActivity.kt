@@ -721,6 +721,7 @@ class MainActivity : Activity() {
     private fun showBestiary() {
         val creatures = PetZodiac.getCollection(this)
         val activeId = PetZodiac.getCurrent(this)?.id
+        val celestialCount = creatures.count { it.rarity == "Celestial" }
         val scroll = ScrollView(this).apply {
             isFillViewport = true
             setBackgroundColor(Color.rgb(17, 14, 39))
@@ -731,7 +732,7 @@ class MainActivity : Activity() {
         }
 
         val summary = TextView(this).apply {
-            text = "✦ ARCHIVO CELESTIAL ✦\n\${creatures.size} criaturas descubiertas · \${creatures.count { it.rarity == "Celestial" }} celestiales"
+            text = "✦ ARCHIVO CELESTIAL ✦\n${creatures.size} criaturas descubiertas · $celestialCount celestiales"
             textSize = 17f
             typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
             setTextColor(Color.rgb(255, 226, 174))
@@ -769,14 +770,14 @@ class MainActivity : Activity() {
         val possible = PetUniverse.totalPossibleDiscoveries()
         val mastered = PetUniverse.masteredPlanetsCount(this)
         content.addView(bestiaryInfoCard(
-            "✨ Hallazgos: $total / $possible\n🏆 Mundos dominados: $mastered / \${PetUniverse.planets.size}\n\nCompleta los tres secretos de cada planeta para alcanzar su maestría."
+            "✨ Hallazgos: $total / $possible\n🏆 Mundos dominados: $mastered / ${PetUniverse.planets.size}\n\nCompleta los tres secretos de cada planeta para alcanzar su maestría."
         ))
         PetUniverse.planets.forEach { planet ->
             val found = PetUniverse.discoveriesForPlanet(this, planet.id)
             val masteredPlanet = PetUniverse.isPlanetMastered(this, planet.id)
             val details = if (found.isEmpty()) "Todavía no hay hallazgos en este mundo." else found.joinToString("\n") { "✦ $it" }
             content.addView(bestiaryInfoCard(
-                "\${planet.symbol} \${planet.name}  ·  \${found.size}/3\${if (masteredPlanet) "  🏆" else ""}\n$details"
+                "${planet.symbol} ${planet.name}  ·  ${found.size}/3${if (masteredPlanet) "  🏆" else ""}\n$details"
             ))
         }
 
@@ -819,11 +820,11 @@ class MainActivity : Activity() {
         return TextView(this).apply {
             text = buildString {
                 append(if (active) "⭐ COMPAÑERA ACTIVA\n" else "")
-                append("\${creature.symbol}  \${creature.species}\n")
-                append("✦ \${creature.rarity.uppercase()}   ·   \${creature.element}\n")
-                append("🎨 \${creature.color}   ·   👁 \${creature.eyes}\n")
-                append("✧ \${creature.mark}\n")
-                append("🎁 Don: \${creature.gift}\n")
+                append("${creature.symbol}  ${creature.species}\n")
+                append("✦ ${creature.rarity.uppercase()}   ·   ${creature.element}\n")
+                append("🎨 ${creature.color}   ·   👁 ${creature.eyes}\n")
+                append("✧ ${creature.mark}\n")
+                append("🎁 Don: ${creature.gift}\n")
                 append("\nToca para ver su ficha completa")
             }
             textSize = 13f
@@ -862,14 +863,14 @@ class MainActivity : Activity() {
                 .format(java.util.Date(creature.bornAt))
         } else "Fecha desconocida"
         val message = """
-            \${creature.symbol}  \${creature.species}
-            \${creature.rarity} · Elemento \${creature.element}
-            \${if (active) "⭐ Es tu compañera activa" else "🐾 Forma parte de tu colección"}
+            ${creature.symbol}  ${creature.species}
+            ${creature.rarity} · Elemento ${creature.element}
+            ${if (active) "⭐ Es tu compañera activa" else "🐾 Forma parte de tu colección"}
 
-            🎨 Color: \${creature.color}
-            👁 Ojos: \${creature.eyes}
-            ✧ Marca: \${creature.mark}
-            🎁 Don especial: \${creature.gift}
+            🎨 Color: ${creature.color}
+            👁 Ojos: ${creature.eyes}
+            ✧ Marca: ${creature.mark}
+            🎁 Don especial: ${creature.gift}
             📅 Nacimiento: $born
         """.trimIndent()
         AlertDialog.Builder(this)
