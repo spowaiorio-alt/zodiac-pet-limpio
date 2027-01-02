@@ -18,6 +18,7 @@ class ZodiacPetView(context: Context) : View(context) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var species = "Gatito Astral"
     private var colorName = "Índigo"
+    private var element = "Éter"
     private var rarity = "Común"
     private var expression = "happy"
     private var accessory = ""
@@ -33,6 +34,7 @@ class ZodiacPetView(context: Context) : View(context) {
         creature?.let {
             species = it.species
             colorName = it.color
+            element = it.element
             rarity = it.rarity
         }
         stage = evolutionStage
@@ -126,6 +128,79 @@ class ZodiacPetView(context: Context) : View(context) {
         canvas.drawCircle(29f, 35f, 3f, paint)
         canvas.drawCircle(121f, 35f, 3f, paint)
         canvas.drawCircle(75f, 132f, 2.5f, paint)
+
+        // Efectos ambientales propios del elemento natal de la criatura.
+        paint.style = Paint.Style.STROKE
+        paint.strokeCap = Paint.Cap.ROUND
+        paint.strokeJoin = Paint.Join.ROUND
+        paint.strokeWidth = 2.8f
+        paint.color = elementColor
+        when (element.lowercase()) {
+            "fuego" -> {
+                for (i in 0..2) {
+                    val x = 43f + i * 32f
+                    val flame = Path().apply {
+                        moveTo(x, 127f)
+                        cubicTo(x - 8f, 116f - motionPhase * 3f, x + 9f, 112f, x, 101f - motionPhase * 4f)
+                    }
+                    canvas.drawPath(flame, paint)
+                }
+                paint.style = Paint.Style.FILL
+                paint.color = Color.rgb(255, 210, 105)
+                canvas.drawCircle(43f, 119f, 2f, paint)
+                canvas.drawCircle(107f, 119f, 2f, paint)
+            }
+            "agua" -> {
+                paint.strokeWidth = 2.2f
+                canvas.drawArc(13f, 46f, 34f, 78f, 205f, 245f, false, paint)
+                canvas.drawArc(116f, 83f, 139f, 116f, 20f, 245f, false, paint)
+                paint.style = Paint.Style.FILL
+                canvas.drawCircle(25f, 91f - motionPhase * 5f, 3f, paint)
+                canvas.drawCircle(126f, 48f + motionPhase * 4f, 2.5f, paint)
+                canvas.drawCircle(113f, 25f, 1.8f, paint)
+            }
+            "tierra" -> {
+                val leafLeft = Path().apply {
+                    moveTo(22f, 104f); cubicTo(8f, 89f, 15f, 78f, 34f, 85f)
+                    cubicTo(36f, 99f, 30f, 105f, 22f, 104f); close()
+                }
+                val leafRight = Path().apply {
+                    moveTo(128f, 104f); cubicTo(142f, 89f, 135f, 78f, 116f, 85f)
+                    cubicTo(114f, 99f, 120f, 105f, 128f, 104f); close()
+                }
+                paint.style = Paint.Style.FILL
+                canvas.drawPath(leafLeft, paint)
+                canvas.drawPath(leafRight, paint)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 1.4f
+                canvas.drawLine(19f, 91f, 31f, 99f, paint)
+                canvas.drawLine(131f, 91f, 119f, 99f, paint)
+            }
+            "aire" -> {
+                paint.strokeWidth = 2.1f
+                canvas.drawArc(9f, 39f, 48f, 91f, 205f + motionPhase * 12f, 125f, false, paint)
+                canvas.drawArc(102f, 58f, 141f, 110f, 20f - motionPhase * 12f, 125f, false, paint)
+                canvas.drawArc(40f, 7f, 110f, 36f, 190f, 160f, false, paint)
+                paint.style = Paint.Style.FILL
+                canvas.drawCircle(24f, 52f, 2f, paint)
+                canvas.drawCircle(127f, 76f, 2f, paint)
+            }
+            else -> {
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 1.8f
+                canvas.drawCircle(22f, 72f, 7f + motionPhase * 2f, paint)
+                canvas.drawCircle(128f, 67f, 5f + motionPhase * 1.5f, paint)
+                paint.style = Paint.Style.FILL
+                val sparkle = Path().apply {
+                    moveTo(28f, 22f); lineTo(31f, 29f); lineTo(38f, 32f)
+                    lineTo(31f, 35f); lineTo(28f, 42f); lineTo(25f, 35f)
+                    lineTo(18f, 32f); lineTo(25f, 29f); close()
+                }
+                canvas.drawPath(sparkle, paint)
+                canvas.drawCircle(118f, 113f, 2.5f, paint)
+            }
+        }
+        paint.style = Paint.Style.FILL
 
         // Cada etapa cambia la escala de la criatura sin alterar el marco de rareza.
         val evolutionScale = when (stage.coerceIn(1, 4)) {
