@@ -29,6 +29,7 @@ class MainActivity : Activity() {
     private val requestOverlayCode = 501
 
     private lateinit var statsText: TextView
+    private lateinit var experienceBar: ProgressBar
     private lateinit var hungerBar: ProgressBar
     private lateinit var energyBar: ProgressBar
     private lateinit var happinessBar: ProgressBar
@@ -266,6 +267,14 @@ class MainActivity : Activity() {
             elevation = 5f
         }
 
+        experienceBar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 500
+            progress = 0
+            progressTintList = ColorStateList.valueOf(Color.rgb(255, 211, 117))
+            progressBackgroundTintList = ColorStateList.valueOf(Color.rgb(65, 58, 91))
+            minimumHeight = dp(12)
+        }
+
         val needsPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(18, 14, 18, 16)
@@ -436,72 +445,56 @@ class MainActivity : Activity() {
         layout.addView(title)
         layout.addView(subtitle)
 
-        // Panel principal: la criatura y su progreso aparecen antes que los menús.
-        layout.addView(statsTitle)
-        layout.addView(statsText)
-        layout.addView(needsPanel)
-        layout.addView(startButton)
+        // Cada sistema vive ahora en un panel propio, con jerarquía y separación visual.
+        layout.addView(makePanel(statsTitle, statsText, experienceBar, needsPanel, startButton),
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
-        layout.addView(nameInput)
-        layout.addView(saveNameButton)
+        layout.addView(makePanel(
+            makeTitle("🥚 NACIMIENTO Y COLECCIÓN"),
+            nameInput, saveNameButton, zodiacText, birthButton, bestiaryButton,
+            collectionButton, playerButton, albumButton
+        ), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
-        layout.addView(zodiacTitle)
-        layout.addView(zodiacText)
-        layout.addView(birthButton)
-        layout.addView(bestiaryButton)
-        layout.addView(collectionButton)
-        layout.addView(playerButton)
-        layout.addView(albumButton)
-        layout.addView(makeTitle("🛡️ PROTECCIÓN DEL PROGRESO"))
-        layout.addView(backupExportButton)
-        layout.addView(backupImportButton)
+        layout.addView(makePanel(
+            makeTitle("🛡️ PROTECCIÓN DEL PROGRESO"),
+            backupExportButton, backupImportButton
+        ), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
-        layout.addView(universeTitle)
-        layout.addView(universeText)
-        layout.addView(exploreButton)
-        layout.addView(environmentButton)
+        layout.addView(makePanel(
+            universeTitle, universeText, exploreButton, environmentButton
+        ), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
-        layout.addView(roomTitle)
-        layout.addView(roomText)
-        layout.addView(roomButton)
-        layout.addView(accessoryButton)
+        layout.addView(makePanel(
+            roomTitle, roomText, roomButton, accessoryButton
+        ), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
-        layout.addView(personalityTitle)
-        layout.addView(personalitySpinner)
-        layout.addView(personalityText)
+        layout.addView(makePanel(
+            personalityTitle, personalitySpinner, personalityText
+        ), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
-        layout.addView(careTitle)
-        layout.addView(feedButton)
-        layout.addView(playButton)
-        layout.addView(petButton)
-        layout.addView(sleepButton)
+        layout.addView(makePanel(
+            careTitle, makeCareActionGrid(feedButton, playButton, petButton, sleepButton)
+        ), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
-        layout.addView(miniGameTitle)
-        layout.addView(miniGameText)
-        layout.addView(miniGameButton)
+        layout.addView(makePanel(
+            miniGameTitle, miniGameText, miniGameButton
+        ), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
-        layout.addView(shopTitle)
-        layout.addView(walletText)
-        layout.addView(gemShopButton)
-        layout.addView(foodButton)
-        layout.addView(toyButton)
-        layout.addView(crystalButton)
+        layout.addView(makePanel(
+            shopTitle, walletText, gemShopButton, foodButton, toyButton, crystalButton
+        ), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
-        layout.addView(inventoryTitle)
-        layout.addView(inventoryText)
-        layout.addView(useFoodButton)
-        layout.addView(useToyButton)
-        layout.addView(useCrystalButton)
+        layout.addView(makePanel(
+            inventoryTitle, inventoryText, useFoodButton, useToyButton, useCrystalButton
+        ), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
-        layout.addView(rewardsTitle)
-        layout.addView(rewardText)
-        layout.addView(rewardButton)
+        layout.addView(makePanel(
+            rewardsTitle, rewardText, rewardButton
+        ), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
-        layout.addView(progressTitle)
-        layout.addView(missionText)
-        layout.addView(weeklyEventButton)
-        layout.addView(achievementTitle)
-        layout.addView(achievementText)
+        layout.addView(makePanel(
+            progressTitle, missionText, weeklyEventButton, achievementTitle, achievementText
+        ), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
         val scrollView = ScrollView(this).apply {
             setBackgroundColor(Color.rgb(16, 13, 36))
@@ -577,6 +570,65 @@ class MainActivity : Activity() {
                 }
             }
         }
+    }
+
+    /** Panel visual reutilizable para separar los sistemas del juego sin cambiar su lógica. */
+    private fun makePanel(vararg children: android.view.View): LinearLayout {
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(14), dp(14), dp(6))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.rgb(43, 34, 78), Color.rgb(25, 24, 55))
+            ).apply {
+                cornerRadius = dp(24).toFloat()
+                setStroke(dp(1), Color.rgb(100, 82, 155))
+            }
+            elevation = dp(5).toFloat()
+            children.forEachIndexed { index, child ->
+                val childParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                if (index < children.lastIndex) childParams.bottomMargin = dp(9)
+                addView(child, childParams)
+            }
+        }.also { panel ->
+            panel.layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(14) }
+        }
+    }
+
+    /** Acciones de cuidado en dos columnas para que sean fáciles de tocar en el teléfono. */
+    private fun makeCareActionGrid(
+        first: android.view.View,
+        second: android.view.View,
+        third: android.view.View,
+        fourth: android.view.View
+    ): LinearLayout {
+        val grid = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        fun addRow(left: android.view.View, right: android.view.View) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            row.addView(left, LinearLayout.LayoutParams(0, dp(62), 1f).apply {
+                marginEnd = dp(6)
+            })
+            row.addView(right, LinearLayout.LayoutParams(0, dp(62), 1f).apply {
+                marginStart = dp(6)
+            })
+            grid.addView(row, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(8) })
+        }
+        addRow(first, second)
+        addRow(third, fourth)
+        return grid
     }
 
     private fun makeTitle(textValue: String): TextView {
@@ -1117,24 +1169,28 @@ ${if (event.claimed) "Recompensa ya reclamada esta semana." else if (event.compl
         val name = prefs.getString("pet_name", "Compañero")
             ?: "Compañero"
         val creature = PetZodiac.getCurrent(this)
+        val creatureLine = creature?.let {
+            "${it.symbol} ${it.species} · ${it.rarity} · ${it.element}"
+        } ?: "🥚 Todavía no nació tu criatura zodiacal"
         val evolutionLine = creature?.let {
             val evolution = PetEvolution.getState(this, it, stats.level)
             "${evolution.emblem} Evolución: ${evolution.title}\n${evolution.description}"
-        } ?: "🥚 Todavía no nació tu criatura zodiacal"
+        } ?: "Tu aventura comienza con un huevo celestial."
 
         statsText.text = """
-            ✨ Nombre: $name
+            ✨ $name
+
+            $creatureLine
 
             $evolutionLine
 
-            🌌 ETAPA: ${stats.stage}
-
-            ⭐ Nivel: ${stats.level}
+            🌌 ETAPA: ${stats.stage}     ⭐ NIVEL: ${stats.level}
             ✨ Experiencia: ${stats.experience} / 500
-
+            💜 Vínculo: ${PetBond.bondLevel(this)} / 10
             🌟 Monedas estelares: ${stats.coins}
         """.trimIndent()
 
+        experienceBar.progress = stats.experience.coerceIn(0, 500)
         hungerBar.progress = stats.hunger.coerceIn(0, 100)
         energyBar.progress = stats.energy.coerceIn(0, 100)
         happinessBar.progress = stats.happiness.coerceIn(0, 100)
