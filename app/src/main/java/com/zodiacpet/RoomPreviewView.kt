@@ -46,7 +46,7 @@ class RoomPreviewView(context: Context) : View(context) {
         val w = width.toFloat()
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
-        val scale = min(w / 340f, h / 202f)
+        val scale = min(w / (340f * density), h / (202f * density))
         canvas.save()
         canvas.scale(scale, scale)
         val cw = w / scale
