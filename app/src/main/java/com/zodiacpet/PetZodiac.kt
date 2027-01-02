@@ -77,8 +77,8 @@ object PetZodiac {
     fun hasCreature(context: Context): Boolean = getCurrent(context) != null
 
     /** Solo permite el primer nacimiento; así no se puede repetir para buscar rarezas. */
-    fun hatch(context: Context, eggId: String?): ZodiacCreature? {
-        if (hasCreature(context)) return null
+    fun hatch(context: Context, eggId: String?, allowReplacing: Boolean = false): ZodiacCreature? {
+        if (hasCreature(context) && !allowReplacing) return null
         val egg = eggs.firstOrNull { it.id == eggId } ?: eggs.random()
         val random = Random(System.currentTimeMillis())
         val rarityRoll = random.nextInt(1000)
@@ -104,6 +104,10 @@ object PetZodiac {
         )
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val collection = p.getStringSet(COLLECTION, emptySet())?.toMutableSet() ?: mutableSetOf()
+        getCurrent(context)?.let { previous ->
+            saveProfile(context, previous)
+            collection.add(previous.id)
+        }
         collection.add(creature.id)
         p.edit()
             .putString(CURRENT_ID, creature.id)
