@@ -760,6 +760,19 @@ class RoomPreviewView(context: Context) : View(context) {
         paint.color = base
         canvas.drawOval(RectF(cx - radius, cy - radius * .75f,
             cx + radius, cy + radius), paint)
+        // Sombra inferior y contorno suave para dar volumen sin crear shaders por fotograma.
+        paint.color = Color.argb(48, 24, 18, 52)
+        canvas.drawArc(RectF(cx - radius * .96f, cy - radius * .72f,
+            cx + radius * .96f, cy + radius), 0f, 180f, true, paint)
+        paint.color = Color.argb(105,
+            (Color.red(base) * .38f).toInt(),
+            (Color.green(base) * .38f).toInt(),
+            (Color.blue(base) * .38f).toInt())
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = dp(.9f)
+        canvas.drawOval(RectF(cx - radius, cy - radius * .75f,
+            cx + radius, cy + radius), paint)
+        paint.style = Paint.Style.FILL
         paint.color = Color.argb(105, 255, 255, 255)
         canvas.drawOval(RectF(cx - radius * .55f, cy - radius * .58f,
             cx + radius * .45f, cy - radius * .12f), paint)
