@@ -24,15 +24,36 @@ class RoomPreviewView(context: Context) : View(context) {
     private var accessory = "Sin accesorio"
     private var planetName = "Luminara"
     private var planetSymbol = "🌟"
+    private var companion: ZodiacCreature? = null
+    private var companionName = ""
+    private var companionLevel = 1
+    private var companionMood = "happy"
 
     private fun dp(value: Float) = value * density
 
-    fun updateRoom(room: RoomState, planet: String, symbol: String) {
+    fun updateRoom(
+        room: RoomState,
+        planet: String,
+        symbol: String,
+        creature: ZodiacCreature?,
+        petName: String,
+        stats: PetStats
+    ) {
         roomName = room.roomName
         decoration = room.decoration
         accessory = room.accessory
         planetName = planet
         planetSymbol = symbol
+        companion = creature
+        companionName = petName
+        companionLevel = stats.level
+        companionMood = when {
+            stats.energy < 25 -> "tired"
+            stats.hunger < 20 -> "sad"
+            stats.happiness < 30 -> "sad"
+            stats.happiness > 75 -> "excited"
+            else -> "happy"
+        }
         invalidate()
     }
 
@@ -189,6 +210,9 @@ class RoomPreviewView(context: Context) : View(context) {
         canvas.drawRoundRect(RectF(bed.left + dp(10f), bed.top + dp(10f),
             bed.right - dp(10f), bed.top + dp(27f)), dp(7f), dp(7f), paint)
 
+        // La criatura activa descansa en su alfombra, dentro de su propio hogar.
+        companion?.let { drawCompanion(canvas, cw, ch, it) }
+
         // Cristal decorativo central.
         val crystal = Path().apply {
             moveTo(cw * .52f, ch * .57f)
@@ -225,5 +249,120 @@ class RoomPreviewView(context: Context) : View(context) {
         canvas.drawRoundRect(RectF(.5f, .5f, cw - .5f, ch - .5f), dp(18f), dp(18f), paint)
         paint.style = Paint.Style.FILL
         canvas.restore()
+
+    private fun drawCompanion(canvas: Canvas, cw: Float, ch: Float, creature: ZodiacCreature) {
+        val cx = cw * .55f
+        val cy = ch * .79f
+        val radius = dp(17f)
+        val base = when (creature.color.lowercase()) {
+            "dorado" -> Color.rgb(255, 190, 75)
+            "coral" -> Color.rgb(242, 112, 117)
+            "naranja estelar" -> Color.rgb(244, 135, 65)
+            "azul galaxia" -> Color.rgb(65, 115, 205)
+            "lavanda" -> Color.rgb(155, 125, 210)
+            "turquesa" -> Color.rgb(55, 190, 180)
+            "menta" -> Color.rgb(105, 205, 165)
+            "verde esmeralda" -> Color.rgb(40, 145, 105)
+            "rosa cuarzo", "rosa aurora" -> Color.rgb(225, 135, 185)
+            "celeste" -> Color.rgb(100, 180, 230)
+            "violeta", "índigo" -> Color.rgb(125, 85, 190)
+            "plateado" -> Color.rgb(145, 160, 190)
+            "arcoíris cósmico" -> Color.rgb(155, 115, 215)
+            else -> Color.rgb(125, 105, 205)
+        }
+        val glow = when (creature.rarity) {
+            "Celestial" -> Color.rgb(255, 244, 160)
+            "Legendaria" -> Color.rgb(255, 204, 92)
+            "Épica" -> Color.rgb(218, 157, 255)
+            "Rara" -> Color.rgb(118, 216, 255)
+            else -> Color.rgb(214, 204, 255)
+        }
+
+        paint.color = Color.argb(45, 10, 8, 30)
+        canvas.drawOval(RectF(cx - radius * 1.3f, cy + radius * .72f,
+            cx + radius * 1.3f, cy + radius * 1.15f), paint)
+        paint.color = Color.argb(75, Color.red(glow), Color.green(glow), Color.blue(glow))
+        canvas.drawCircle(cx, cy, radius * 1.65f, paint)
+
+        // Cola y rasgos reconocibles de cada familia de criaturas.
+        paint.color = base
+        when {
+            creature.species.contains("Fénix", true) ||
+                creature.species.contains("Dragón", true) ||
+                creature.species.contains("Grifo", true) ||
+                creature.species.contains("Búho", true) -> {
+                val wings = Path().apply {
+                    moveTo(cx - radius * .55f, cy + radius * .05f)
+                    cubicTo(cx - radius * 2.1f, cy - radius * 1.5f, cx - radius * 2.0f, cy + radius * .7f, cx - radius * .65f, cy + radius * .65f)
+                    moveTo(cx + radius * .55f, cy + radius * .05f)
+                    cubicTo(cx + radius * 2.1f, cy - radius * 1.5f, cx + radius * 2.0f, cy + radius * .7f, cx + radius * .65f, cy + radius * .65f)
+                }
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = dp(4f)
+                canvas.drawPath(wings, paint)
+                paint.style = Paint.Style.FILL
+            }
+            creature.species.contains("Conejo", true) || creature.species.contains("Zorro", true) ||
+                creature.species.contains("Gato", true) -> {
+                val ears = Path().apply {
+                    moveTo(cx - radius * .55f, cy - radius * .45f)
+                    lineTo(cx - radius * .9f, cy - radius * 1.65f)
+                    lineTo(cx - radius * .08f, cy - radius * .75f)
+                    close()
+                    moveTo(cx + radius * .55f, cy - radius * .45f)
+                    lineTo(cx + radius * .9f, cy - radius * 1.65f)
+                    lineTo(cx + radius * .08f, cy - radius * .75f)
+                    close()
+                }
+                canvas.drawPath(ears, paint)
+            }
+        }
+        if (creature.species.contains("Ballena", true) || creature.species.contains("Axolote", true)) {
+            paint.color = Color.argb(220, 130, 225, 255)
+            canvas.drawOval(RectF(cx - radius * 1.45f, cy - radius * .15f,
+                cx - radius * .8f, cy + radius * .7f), paint)
+            canvas.drawOval(RectF(cx + radius * .8f, cy - radius * .15f,
+                cx + radius * 1.45f, cy + radius * .7f), paint)
+        }
+
+        paint.color = base
+        canvas.drawOval(RectF(cx - radius, cy - radius * .75f,
+            cx + radius, cy + radius), paint)
+        paint.color = Color.argb(105, 255, 255, 255)
+        canvas.drawOval(RectF(cx - radius * .55f, cy - radius * .58f,
+            cx + radius * .45f, cy - radius * .12f), paint)
+
+        // Ojos y expresión simplificados, pero vinculados al estado real.
+        paint.color = Color.rgb(38, 28, 57)
+        if (companionMood == "tired") {
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = dp(1.8f)
+            canvas.drawLine(cx - radius * .48f, cy - radius * .05f, cx - radius * .2f, cy - radius * .05f, paint)
+            canvas.drawLine(cx + radius * .2f, cy - radius * .05f, cx + radius * .48f, cy - radius * .05f, paint)
+            paint.style = Paint.Style.FILL
+        } else {
+            canvas.drawCircle(cx - radius * .32f, cy - radius * .12f, dp(1.8f), paint)
+            canvas.drawCircle(cx + radius * .32f, cy - radius * .12f, dp(1.8f), paint)
+        }
+        paint.color = Color.rgb(255, 230, 240)
+        canvas.drawCircle(cx - radius * .55f, cy + radius * .2f, dp(2.2f), paint)
+        canvas.drawCircle(cx + radius * .55f, cy + radius * .2f, dp(2.2f), paint)
+
+        paint.color = glow
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = dp(if (companionLevel >= 4) 2f else 1f)
+        canvas.drawCircle(cx, cy, radius * 1.18f, paint)
+        paint.style = Paint.Style.FILL
+
+        paint.textAlign = Paint.Align.CENTER
+        paint.typeface = Typeface.create("sans-serif-bold", Typeface.BOLD)
+        paint.textSize = dp(8.5f)
+        paint.color = Color.rgb(255, 244, 218)
+        canvas.drawText(companionName.ifBlank { creature.species }, cx, cy + radius * 1.65f, paint)
+        paint.textSize = dp(7f)
+        paint.color = Color.rgb(224, 216, 255)
+        canvas.drawText(creature.species, cx, cy + radius * 2.05f, paint)
+        paint.textAlign = Paint.Align.LEFT
+    }
     }
 }
