@@ -559,6 +559,19 @@ class ZodiacPetView(context: Context) : View(context) {
                 paint.color = Color.rgb(70, 105, 75)
                 canvas.drawCircle(75f, 98f, 2f, paint)
             }
+            species.contains("Ciervo", true) -> {
+                // Hocico suave y motas claras para una identidad de cervatillo.
+                paint.color = lighten(base, 72)
+                canvas.drawOval(59f, 91f, 91f, 116f, paint)
+                paint.color = Color.rgb(245, 225, 190)
+                for (x in listOf(52f, 63f, 87f, 98f)) {
+                    canvas.drawCircle(x, 79f + if (x == 52f || x == 98f) 3f else 0f, 2.1f, paint)
+                }
+                paint.color = Color.rgb(105, 65, 65)
+                canvas.drawCircle(75f, 97f, 2.4f, paint)
+                paint.color = Color.argb(145, 255, 255, 255)
+                canvas.drawCircle(73f, 95f, 1f, paint)
+            }
             species.contains("Búho", true) -> {
                 paint.color = Color.argb(115, 255, 235, 180)
                 canvas.drawOval(39f, 61f, 72f, 96f, paint)
