@@ -35,7 +35,6 @@ class RoomPreviewView(context: Context) : View(context) {
     private var companionName = ""
     private var companionLevel = 1
     private var companionMood = "happy"
-    private var companionPersonality = "affectionate"
     private var effectsReduced = false
     private var onCompanionTap: (() -> Unit)? = null
     private var onRoomObjectTap: ((String) -> Unit)? = null
@@ -258,7 +257,6 @@ class RoomPreviewView(context: Context) : View(context) {
             affectionProgress = -1f
         }
         companionLevel = stats.level
-        companionPersonality = personalityId
         companionMood = when {
             stats.energy < 25 -> "tired"
             stats.hunger < 20 -> "sad"
