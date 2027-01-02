@@ -10,6 +10,7 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.view.View
+import android.view.MotionEvent
 import kotlin.math.min
 
 /**
@@ -29,6 +30,57 @@ class RoomPreviewView(context: Context) : View(context) {
     private var companionName = ""
     private var companionLevel = 1
     private var companionMood = "happy"
+    private var onCompanionTap: (() -> Unit)? = null
+    private var companionTouchArmed = false
+
+    fun setOnCompanionTapListener(listener: (() -> Unit)?) {
+        onCompanionTap = listener
+        isClickable = listener != null
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        val scale = min(width / (340f * density), height / (202f * density))
+        if (scale <= 0f || companion == null || onCompanionTap == null) return false
+        val sceneX = event.x / scale
+        val sceneY = event.y / scale
+        val centerX = (width / scale) * .55f
+        val centerY = (height / scale) * .79f
+        val dx = sceneX - centerX
+        val dy = sceneY - centerY
+        val hitRadius = dp(42f)
+        val insidePet = dx * dx + dy * dy <= hitRadius * hitRadius
+
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                companionTouchArmed = insidePet
+                return companionTouchArmed
+            }
+            MotionEvent.ACTION_UP -> {
+                val shouldPet = companionTouchArmed && insidePet
+                companionTouchArmed = false
+                if (shouldPet) {
+                    performClick()
+                    return true
+                }
+                return false
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (!insidePet) companionTouchArmed = false
+                return companionTouchArmed
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                companionTouchArmed = false
+                return false
+            }
+        }
+        return companionTouchArmed
+    }
+
+    override fun performClick(): Boolean {
+        super.performClick()
+        onCompanionTap?.invoke()
+        return true
+    }
 
     private fun dp(value: Float) = value * density
 
