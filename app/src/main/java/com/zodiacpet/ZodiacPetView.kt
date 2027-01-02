@@ -398,10 +398,11 @@ class ZodiacPetView(context: Context) : View(context) {
                     for (i in 0..2) {
                         val y = 65f + i * 8f
                         val gill = Path().apply {
+                            val gillSway = motionPhase * side * (1.5f + i * 0.35f)
                             moveTo(x, y + 8f)
-                            cubicTo(x + side * 4f, y + 3f, x + side * 7f, y - 1f, x + side * 10f, y - 5f)
+                            cubicTo(x + side * 4f + gillSway, y + 3f, x + side * 7f + gillSway, y - 1f, x + side * 10f + gillSway, y - 5f)
                             moveTo(x + side * 4f, y + 3f)
-                            lineTo(x + side * 11f, y + 1f)
+                            lineTo(x + side * 11f + gillSway, y + 1f)
                         }
                         canvas.drawPath(gill, paint)
                     }
@@ -462,13 +463,15 @@ class ZodiacPetView(context: Context) : View(context) {
         // Orejas según la especie
         paint.style = Paint.Style.FILL
         paint.color = base
+        // Las orejas acompañan el movimiento de reposo con una flexión sutil.
+        val earSway = motionPhase * if (species.contains("Conejito", true)) 3.2f else 1.8f
         val ears = Path().apply {
             if (species.contains("Conejito", true) || species.contains("Gatito", true) || species.contains("Zorrito", true) || species.contains("Zorro", true)) {
-                moveTo(45f, 57f); cubicTo(30f, 9f, 53f, 14f, 63f, 51f)
-                moveTo(87f, 51f); cubicTo(97f, 14f, 120f, 9f, 105f, 57f)
+                moveTo(45f, 57f); cubicTo(30f + earSway, 9f, 53f + earSway, 14f, 63f, 51f)
+                moveTo(87f, 51f); cubicTo(97f - earSway, 14f, 120f - earSway, 9f, 105f, 57f)
             } else {
-                moveTo(42f, 57f); lineTo(43f, 25f); lineTo(67f, 49f)
-                moveTo(83f, 49f); lineTo(107f, 25f); lineTo(108f, 57f)
+                moveTo(42f, 57f); lineTo(43f + earSway, 25f); lineTo(67f, 49f)
+                moveTo(83f, 49f); lineTo(107f - earSway, 25f); lineTo(108f, 57f)
             }
             close()
         }
@@ -627,8 +630,13 @@ class ZodiacPetView(context: Context) : View(context) {
             canvas.drawCircle(54f, 69f, 4f, paint)
             canvas.drawCircle(91f, 69f, 4f, paint)
             paint.color = Color.argb(190, 150, 220, 255)
-            canvas.drawCircle(58f, 79f, 2f, paint)
-            canvas.drawCircle(95f, 79f, 2f, paint)
+            val gazeOffset = when (expression) {
+                "excited" -> -1.2f
+                "sad" -> 1.2f
+                else -> 0f
+            }
+            canvas.drawCircle(58f + gazeOffset, 79f, 2f, paint)
+            canvas.drawCircle(95f + gazeOffset, 79f, 2f, paint)
         }
         paint.color = Color.rgb(85, 45, 80)
         canvas.drawCircle(75f, 91f, 3f, paint)
