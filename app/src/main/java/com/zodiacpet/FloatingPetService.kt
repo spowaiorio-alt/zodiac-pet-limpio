@@ -732,7 +732,13 @@ class FloatingPetService : Service() {
                 PetTime.isNight() || stats.energy < 20 -> "sleep"
                 stats.hunger < 25 || stats.affection < 25 -> "sad"
                 stats.happiness < 25 -> "sad"
-                stats.happiness >= 60 -> "happy"
+                stats.happiness >= 45 -> when (activePersonality) {
+                    "playful" -> "excited"
+                    "curious" -> "curious"
+                    "mysterious" -> "mystic"
+                    "calm" -> "content"
+                    else -> "happy"
+                }
                 else -> "neutral"
             }
             petView.setCreatureData(creature, evolution.stage, mood, accessory, aura)
