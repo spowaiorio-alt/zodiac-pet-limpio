@@ -403,6 +403,11 @@ class RoomPreviewView(context: Context) : View(context) {
         paint.color = Color.rgb(245, 220, 255)
         canvas.drawRoundRect(RectF(bed.left + dp(10f), bed.top + dp(10f),
             bed.right - dp(10f), bed.top + dp(27f)), dp(7f), dp(7f), paint)
+        paint.color = Color.argb((75 + 45 * kotlin.math.abs(sin(idlePhase * Math.PI * 2.0))).toInt(), 190, 160, 255)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = dp(1.2f)
+        canvas.drawRoundRect(RectF(bed.left - dp(2f), bed.top - dp(2f), bed.right + dp(2f), bed.bottom + dp(2f)), dp(13f), dp(13f), paint)
+        paint.style = Paint.Style.FILL
 
         // Cristal decorativo central.
         val crystal = Path().apply {
@@ -416,6 +421,11 @@ class RoomPreviewView(context: Context) : View(context) {
         canvas.drawPath(crystal, paint)
         paint.color = Color.argb(130, 255, 255, 255)
         canvas.drawLine(cw * .52f, ch * .59f, cw * .52f, ch * .70f, paint)
+        paint.color = Color.argb((105 + 75 * kotlin.math.abs(sin(idlePhase * Math.PI * 2.0))).toInt(), 135, 222, 255)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = dp(1.1f)
+        canvas.drawCircle(cw * .52f, ch * .65f, dp(16f), paint)
+        paint.style = Paint.Style.FILL
 
         // La criatura activa descansa en su alfombra, dentro de su propio hogar.
         companion?.let { drawCompanion(canvas, cw, ch, it) }
