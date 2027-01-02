@@ -236,6 +236,23 @@ class RoomPreviewView(context: Context) : View(context) {
             window.right - dp(4f), window.bottom - dp(4f)), dp(11f), dp(11f), paint)
         paint.shader = null
         drawPlanetLandscape(canvas, window)
+
+        // La luz del planeta se proyecta suavemente sobre el suelo del refugio.
+        val floorLight = Path().apply {
+            moveTo(window.left + dp(13f), window.bottom - dp(3f))
+            lineTo(window.right - dp(13f), window.bottom - dp(3f))
+            lineTo(cw * .84f, ch * .94f)
+            lineTo(cw * .22f, ch * .94f)
+            close()
+        }
+        paint.shader = LinearGradient(
+            window.centerX(), window.bottom, window.centerX(), ch,
+            Color.argb(48, Color.red(skyColor), Color.green(skyColor), Color.blue(skyColor)),
+            Color.argb(0, Color.red(skyColor), Color.green(skyColor), Color.blue(skyColor)),
+            Shader.TileMode.CLAMP
+        )
+        canvas.drawPath(floorLight, paint)
+        paint.shader = null
         paint.color = Color.argb(170, 226, 224, 255)
         canvas.drawLine(window.centerX(), window.top, window.centerX(), window.bottom, paint)
         canvas.drawLine(window.left, window.centerY(), window.right, window.centerY(), paint)
@@ -518,7 +535,9 @@ class RoomPreviewView(context: Context) : View(context) {
         val radius = dp(18f + (companionLevel - 1) * 1.2f)
         canvas.save()
         canvas.translate(0f, bob)
-        val breathScale = 1f + breathing * .018f
+        val affectionBounce = if (affectionProgress in 0f..1f)
+            sin(affectionProgress * Math.PI).toFloat() * .075f else 0f
+        val breathScale = 1f + breathing * .018f + affectionBounce
         canvas.scale(breathScale, breathScale, cx, cy)
         val base = when (creature.color.lowercase()) {
             "dorado" -> Color.rgb(255, 190, 75)
