@@ -98,7 +98,7 @@ class FloatingPetService : Service() {
     private val personalityTask = object : Runnable {
         override fun run() {
             checkPersonality()
-            handler.postDelayed(this, 30000)
+            handler.postDelayed(this, 5000)
         }
     }
 
@@ -640,8 +640,14 @@ class FloatingPetService : Service() {
 
     private fun checkPersonality() {
 
-        activePersonality =
-            PetCharacter.getPersonality(this).id
+        val selectedPersonality = PetCharacter.getPersonality(this).id
+        if (selectedPersonality != activePersonality) {
+            activePersonality = selectedPersonality
+            val speed = getMovementSpeed()
+            movingX = if (movingX >= 0) speed else -speed
+            movingY = if (movingY >= 0) speed else -speed
+            if (::petView.isInitialized) updatePetAppearance()
+        }
 
         val currentPeriod = PetTime.getPeriod()
 
