@@ -363,7 +363,7 @@ class RoomPreviewView(context: Context) : View(context) {
     private fun drawCompanion(canvas: Canvas, cw: Float, ch: Float, creature: ZodiacCreature) {
         val cx = cw * .55f
         val cy = ch * .79f
-        val radius = dp(17f)
+        val radius = dp(18f + (companionLevel - 1) * 1.2f)
         val base = when (creature.color.lowercase()) {
             "dorado" -> Color.rgb(255, 190, 75)
             "coral" -> Color.rgb(242, 112, 117)
@@ -435,12 +435,104 @@ class RoomPreviewView(context: Context) : View(context) {
                 cx + radius * 1.45f, cy + radius * .7f), paint)
         }
 
+        // Rasgos propios de especies que no comparten alas ni orejas largas.
+        paint.color = base
+        when {
+            creature.species.contains("Dragón", true) || creature.species.contains("Zorro", true) ||
+                creature.species.contains("Gato", true) || creature.species.contains("Ciervo", true) -> {
+                val tail = Path().apply {
+                    moveTo(cx + radius * .72f, cy + radius * .42f)
+                    cubicTo(cx + radius * 1.45f, cy + radius * .9f,
+                        cx + radius * 1.55f, cy - radius * .15f,
+                        cx + radius * 1.9f, cy + radius * .1f)
+                }
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = dp(5f)
+                canvas.drawPath(tail, paint)
+                paint.style = Paint.Style.FILL
+                canvas.drawCircle(cx + radius * 1.9f, cy + radius * .1f, dp(3f), paint)
+            }
+            creature.species.contains("Ballena", true) -> {
+                val fin = Path().apply {
+                    moveTo(cx + radius * .55f, cy + radius * .25f)
+                    lineTo(cx + radius * 1.35f, cy - radius * .35f)
+                    lineTo(cx + radius * 1.18f, cy + radius * .55f)
+                    close()
+                }
+                canvas.drawPath(fin, paint)
+            }
+            creature.species.contains("Tortuga", true) -> {
+                paint.color = Color.rgb(76, 123, 93)
+                canvas.drawOval(RectF(cx - radius * .82f, cy - radius * .12f,
+                    cx + radius * .82f, cy + radius * .72f), paint)
+                paint.color = Color.rgb(166, 194, 126)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = dp(1.2f)
+                canvas.drawArc(cx - radius * .72f, cy - radius * .02f,
+                    cx + radius * .72f, cy + radius * .62f, 180f, 180f, false, paint)
+                paint.style = Paint.Style.FILL
+            }
+        }
+
         paint.color = base
         canvas.drawOval(RectF(cx - radius, cy - radius * .75f,
             cx + radius, cy + radius), paint)
         paint.color = Color.argb(105, 255, 255, 255)
         canvas.drawOval(RectF(cx - radius * .55f, cy - radius * .58f,
             cx + radius * .45f, cy - radius * .12f), paint)
+
+        // Cuernos, astas y branquias identifican a las criaturas zodiacales.
+        paint.color = Color.rgb(255, 224, 171)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = dp(2.3f)
+        when {
+            creature.species.contains("Unicornio", true) -> {
+                val horn = Path().apply {
+                    moveTo(cx, cy - radius * .65f)
+                    lineTo(cx + radius * .18f, cy - radius * 1.75f)
+                    lineTo(cx + radius * .38f, cy - radius * .62f)
+                }
+                canvas.drawPath(horn, paint)
+            }
+            creature.species.contains("Dragón", true) -> {
+                canvas.drawLine(cx - radius * .48f, cy - radius * .48f,
+                    cx - radius * .92f, cy - radius * 1.15f, paint)
+                canvas.drawLine(cx + radius * .48f, cy - radius * .48f,
+                    cx + radius * .92f, cy - radius * 1.15f, paint)
+            }
+            creature.species.contains("Ciervo", true) -> {
+                canvas.drawLine(cx - radius * .35f, cy - radius * .55f,
+                    cx - radius * .65f, cy - radius * 1.25f, paint)
+                canvas.drawLine(cx - radius * .65f, cy - radius * .92f,
+                    cx - radius * 1.05f, cy - radius * 1.02f, paint)
+                canvas.drawLine(cx + radius * .35f, cy - radius * .55f,
+                    cx + radius * .65f, cy - radius * 1.25f, paint)
+                canvas.drawLine(cx + radius * .65f, cy - radius * .92f,
+                    cx + radius * 1.05f, cy - radius * 1.02f, paint)
+            }
+        }
+        paint.style = Paint.Style.FILL
+        if (creature.species.contains("Axolote", true)) {
+            paint.color = Color.rgb(255, 158, 194)
+            for (side in listOf(-1f, 1f)) {
+                for (i in 0..2) {
+                    canvas.drawCircle(cx + side * radius * (1.05f + i * .12f),
+                        cy - radius * .18f + i * radius * .18f, dp(2f), paint)
+                }
+            }
+        }
+
+        // Chispas del elemento de nacimiento alrededor de su aura.
+        val elementTint = when (creature.element.lowercase()) {
+            "fuego" -> Color.rgb(255, 147, 91)
+            "agua" -> Color.rgb(110, 213, 255)
+            "tierra" -> Color.rgb(133, 215, 145)
+            "aire" -> Color.rgb(200, 235, 255)
+            else -> Color.rgb(210, 184, 255)
+        }
+        paint.color = elementTint
+        canvas.drawCircle(cx - radius * 1.65f, cy - radius * .95f, dp(2.1f), paint)
+        canvas.drawCircle(cx + radius * 1.7f, cy - radius * .7f, dp(1.7f), paint)
 
         // Ojos y expresión simplificados, pero vinculados al estado real.
         paint.color = Color.rgb(38, 28, 57)
