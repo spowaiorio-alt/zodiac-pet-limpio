@@ -784,6 +784,9 @@ class RoomPreviewView(context: Context) : View(context) {
             }
         }
 
+        // Accesorio cosmético elegido para esta criatura.
+        drawRoomAccessory(canvas, cx, cy, radius)
+
         // Chispas del elemento de nacimiento alrededor de su aura.
         val elementTint = when (creature.element.lowercase()) {
             "fuego" -> Color.rgb(255, 147, 91)
@@ -869,6 +872,75 @@ class RoomPreviewView(context: Context) : View(context) {
         canvas.restore()
     }
 
+
+
+    private fun drawRoomAccessory(canvas: Canvas, cx: Float, cy: Float, radius: Float) {
+        when (accessory.lowercase()) {
+            "corona de estrellas" -> {
+                val crown = Path().apply {
+                    moveTo(cx - radius * .62f, cy - radius * .68f)
+                    lineTo(cx - radius * .58f, cy - radius * 1.28f)
+                    lineTo(cx - radius * .22f, cy - radius * .94f)
+                    lineTo(cx, cy - radius * 1.42f)
+                    lineTo(cx + radius * .22f, cy - radius * .94f)
+                    lineTo(cx + radius * .58f, cy - radius * 1.28f)
+                    lineTo(cx + radius * .62f, cy - radius * .68f)
+                    close()
+                }
+                paint.color = Color.rgb(255, 205, 91)
+                canvas.drawPath(crown, paint)
+                paint.color = Color.rgb(255, 245, 190)
+                canvas.drawCircle(cx - radius * .58f, cy - radius * 1.28f, dp(1.8f), paint)
+                canvas.drawCircle(cx, cy - radius * 1.42f, dp(2.1f), paint)
+                canvas.drawCircle(cx + radius * .58f, cy - radius * 1.28f, dp(1.8f), paint)
+            }
+            "alas de aurora" -> {
+                val wings = Path().apply {
+                    moveTo(cx - radius * .68f, cy - radius * .12f)
+                    cubicTo(cx - radius * 1.25f, cy - radius * 1.25f,
+                        cx - radius * 2.05f, cy - radius * .75f,
+                        cx - radius * 1.45f, cy + radius * .48f)
+                    cubicTo(cx - radius * 1.12f, cy + radius * .75f,
+                        cx - radius * .88f, cy + radius * .48f,
+                        cx - radius * .68f, cy - radius * .12f)
+                    moveTo(cx + radius * .68f, cy - radius * .12f)
+                    cubicTo(cx + radius * 1.25f, cy - radius * 1.25f,
+                        cx + radius * 2.05f, cy - radius * .75f,
+                        cx + radius * 1.45f, cy + radius * .48f)
+                    cubicTo(cx + radius * 1.12f, cy + radius * .75f,
+                        cx + radius * .88f, cy + radius * .48f,
+                        cx + radius * .68f, cy - radius * .12f)
+                }
+                paint.color = Color.argb(145, 113, 231, 220)
+                canvas.drawPath(wings, paint)
+                paint.color = Color.argb(190, 210, 255, 244)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = dp(1.1f)
+                canvas.drawPath(wings, paint)
+                paint.style = Paint.Style.FILL
+            }
+            "bufanda lunar" -> {
+                val scarf = Path().apply {
+                    moveTo(cx - radius * .78f, cy + radius * .32f)
+                    cubicTo(cx - radius * .25f, cy + radius * .78f,
+                        cx + radius * .35f, cy + radius * .78f,
+                        cx + radius * .78f, cy + radius * .3f)
+                }
+                paint.color = Color.rgb(167, 202, 255)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = dp(4.5f)
+                canvas.drawPath(scarf, paint)
+                val tail = Path().apply {
+                    moveTo(cx + radius * .48f, cy + radius * .58f)
+                    lineTo(cx + radius * .88f, cy + radius * 1.12f)
+                    lineTo(cx + radius * .98f, cy + radius * .52f)
+                }
+                paint.strokeWidth = dp(3.5f)
+                canvas.drawPath(tail, paint)
+                paint.style = Paint.Style.FILL
+            }
+        }
+    }
 
     private fun drawElementMotes(
         canvas: Canvas,
