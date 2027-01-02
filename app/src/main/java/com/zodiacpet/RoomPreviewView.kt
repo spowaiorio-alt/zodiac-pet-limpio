@@ -125,7 +125,7 @@ class RoomPreviewView(context: Context) : View(context) {
         paint.color = Color.rgb(123, 207, 164)
         canvas.drawOval(RectF(dp(28f), dp(101f), dp(67f), dp(121f)), paint)
         paint.color = Color.rgb(69, 157, 113)
-        canvas.drawRect(dp(45f), dp(111f), dp(49f), dp(143f), paint
+        canvas.drawRect(dp(45f), dp(111f), dp(49f), dp(143f), paint)
 
         // Alfombra central.
         paint.color = Color.argb(175, 118, 76, 177)
