@@ -123,6 +123,50 @@ class ZodiacPetView(context: Context) : View(context) {
             paint.style = Paint.Style.FILL
         }
 
+        // Siluetas distintivas: cada familia tiene una anatomía propia.
+        paint.style = Paint.Style.STROKE
+        paint.strokeCap = Paint.Cap.ROUND
+        paint.strokeJoin = Paint.Join.ROUND
+        paint.strokeWidth = 5.5f
+        paint.color = darken(base)
+        when {
+            species.contains("Ciervo", true) -> {
+                val antlers = Path().apply {
+                    moveTo(57f, 51f); cubicTo(42f, 37f, 48f, 25f, 39f, 18f)
+                    moveTo(45f, 31f); lineTo(33f, 28f)
+                    moveTo(93f, 51f); cubicTo(108f, 37f, 102f, 25f, 111f, 18f)
+                    moveTo(105f, 31f); lineTo(117f, 28f)
+                }
+                canvas.drawPath(antlers, paint)
+                paint.strokeWidth = 2f
+                paint.color = lighten(base, 75)
+                canvas.drawPath(antlers, paint)
+            }
+            species.contains("Dragón", true) || species.contains("Nebular", true) -> {
+                val horns = Path().apply {
+                    moveTo(49f, 55f); cubicTo(34f, 42f, 39f, 26f, 29f, 23f)
+                    moveTo(101f, 55f); cubicTo(116f, 42f, 111f, 26f, 121f, 23f)
+                }
+                canvas.drawPath(horns, paint)
+                paint.style = Paint.Style.FILL
+                paint.color = rarityColor
+                canvas.drawCircle(29f, 23f, 3f, paint)
+                canvas.drawCircle(121f, 23f, 3f, paint)
+            }
+            species.contains("Fénix", true) -> {
+                paint.style = Paint.Style.FILL
+                paint.color = Color.rgb(255, 174, 66)
+                val crest = Path().apply {
+                    moveTo(62f, 49f); cubicTo(48f, 26f, 58f, 17f, 70f, 37f)
+                    cubicTo(73f, 18f, 89f, 19f, 86f, 47f); close()
+                }
+                canvas.drawPath(crest, paint)
+                paint.color = Color.rgb(255, 225, 125)
+                canvas.drawCircle(73f, 39f, 3f, paint)
+            }
+        }
+        paint.style = Paint.Style.FILL
+
         // Orejas según la especie
         paint.style = Paint.Style.FILL
         paint.color = base
@@ -152,6 +196,96 @@ class ZodiacPetView(context: Context) : View(context) {
         paint.color = rarityColor
         canvas.drawOval(31f, 42f, 119f, 124f, paint)
         paint.style = Paint.Style.FILL
+
+        // Placas, vientre y rasgos anatómicos propios de cada especie.
+        when {
+            species.contains("Dragón", true) -> {
+                paint.shader = RadialGradient(75f, 101f, 25f,
+                    intArrayOf(lighten(base, 82), lighten(base, 28), Color.TRANSPARENT),
+                    null, Shader.TileMode.CLAMP)
+                canvas.drawOval(57f, 91f, 93f, 119f, paint)
+                paint.shader = null
+                paint.color = darken(base)
+                val muzzle = Path().apply {
+                    moveTo(59f, 88f); cubicTo(63f, 98f, 87f, 98f, 91f, 88f)
+                    cubicTo(85f, 105f, 65f, 105f, 59f, 88f); close()
+                }
+                canvas.drawPath(muzzle, paint)
+                paint.color = rarityColor
+                canvas.drawCircle(64f, 101f, 2f, paint)
+                canvas.drawCircle(86f, 101f, 2f, paint)
+                paint.color = lighten(base, 90)
+                for (i in 0..2) {
+                    val x = 65f + i * 10f
+                    val scale = Path().apply {
+                        moveTo(x, 47f); lineTo(x + 5f, 38f); lineTo(x + 10f, 48f); close()
+                    }
+                    canvas.drawPath(scale, paint)
+                }
+            }
+            species.contains("Fénix", true) -> {
+                paint.color = Color.argb(210, 255, 195, 80)
+                val bib = Path().apply {
+                    moveTo(58f, 92f); cubicTo(62f, 119f, 88f, 119f, 92f, 92f)
+                    cubicTo(82f, 104f, 68f, 104f, 58f, 92f); close()
+                }
+                canvas.drawPath(bib, paint)
+                paint.color = Color.rgb(255, 245, 190)
+                canvas.drawCircle(75f, 108f, 3f, paint)
+            }
+            species.contains("Búho", true) -> {
+                paint.color = Color.argb(115, 255, 235, 180)
+                canvas.drawOval(39f, 61f, 72f, 96f, paint)
+                canvas.drawOval(78f, 61f, 111f, 96f, paint)
+                paint.color = Color.rgb(245, 190, 90)
+                val beak = Path().apply {
+                    moveTo(70f, 88f); lineTo(80f, 88f); lineTo(75f, 98f); close()
+                }
+                canvas.drawPath(beak, paint)
+            }
+            species.contains("Ballena", true) -> {
+                paint.color = lighten(base, 70)
+                canvas.drawOval(43f, 91f, 107f, 119f, paint)
+                paint.color = Color.argb(170, 120, 225, 255)
+                val waterSpout = Path().apply {
+                    moveTo(69f, 45f); cubicTo(58f, 31f, 68f, 25f, 65f, 17f)
+                    moveTo(78f, 45f); cubicTo(91f, 31f, 80f, 25f, 86f, 17f)
+                }
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 3f
+                canvas.drawPath(waterSpout, paint)
+                paint.style = Paint.Style.FILL
+            }
+            species.contains("Zorrito", true) || species.contains("Zorro", true) -> {
+                paint.color = lighten(base, 72)
+                val muzzle = Path().apply {
+                    moveTo(57f, 87f); cubicTo(61f, 100f, 89f, 100f, 93f, 87f)
+                    cubicTo(86f, 111f, 64f, 111f, 57f, 87f); close()
+                }
+                canvas.drawPath(muzzle, paint)
+                paint.color = Color.rgb(55, 42, 58)
+                canvas.drawCircle(75f, 96f, 3.5f, paint)
+                paint.color = Color.argb(150, 255, 255, 255)
+                canvas.drawCircle(73f, 94f, 1.2f, paint)
+            }
+            species.contains("Conejito", true) -> {
+                paint.color = lighten(base, 72)
+                canvas.drawOval(58f, 91f, 92f, 119f, paint)
+                paint.color = Color.rgb(235, 145, 170)
+                canvas.drawCircle(75f, 94f, 3f, paint)
+            }
+            else -> {
+                paint.color = Color.argb(55, 255, 255, 255)
+                canvas.drawOval(53f, 101f, 97f, 119f, paint)
+            }
+        }
+
+        // Brillo especular: da sensación de material pulido y volumen.
+        paint.shader = RadialGradient(51f, 57f, 31f,
+            intArrayOf(Color.argb(125, 255, 255, 255), Color.argb(0, 255, 255, 255)),
+            null, Shader.TileMode.CLAMP)
+        canvas.drawOval(36f, 47f, 91f, 104f, paint)
+        paint.shader = null
 
         // Mejillas, ojos y expresión
         paint.color = Color.argb(105, 255, 125, 170)
@@ -189,6 +323,19 @@ class ZodiacPetView(context: Context) : View(context) {
             canvas.drawArc(46f, 59f, 66f, 75f, 190f, 155f, false, paint)
             canvas.drawArc(84f, 59f, 104f, 75f, 195f, 155f, false, paint)
             paint.style = Paint.Style.FILL
+        }
+
+        // Iris y reflejos adicionales para una mirada más viva.
+        if (!sleepy) {
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 1.5f
+            paint.color = rarityColor
+            canvas.drawOval(46f, 63f, 67f, 86f, paint)
+            canvas.drawOval(83f, 63f, 104f, 86f, paint)
+            paint.style = Paint.Style.FILL
+            paint.color = Color.argb(180, 255, 255, 255)
+            canvas.drawCircle(51f, 74f, 1.5f, paint)
+            canvas.drawCircle(88f, 74f, 1.5f, paint)
         }
 
         // Marca zodiacal luminosa en la frente
@@ -234,6 +381,34 @@ class ZodiacPetView(context: Context) : View(context) {
             paint.color = Color.argb(190, 170, 235, 255)
             canvas.drawCircle(25f, 77f, 9f, paint); canvas.drawCircle(125f, 77f, 9f, paint)
         }
+        // Partículas y chispas adicionales según rareza.
+        if (rarity == "Rara" || rarity == "Épica" || rarity == "Legendaria" || rarity == "Celestial") {
+            paint.color = Color.argb(210, 255, 255, 255)
+            canvas.drawCircle(38f, 25f, 1.8f, paint)
+            canvas.drawCircle(112f, 84f, 1.7f, paint)
+            canvas.drawCircle(27f, 112f, 1.5f, paint)
+            paint.color = rarityColor
+            canvas.drawCircle(121f, 119f, 2.2f, paint)
+            canvas.drawCircle(23f, 67f, 2.2f, paint)
+        }
+        if (rarity == "Legendaria" || rarity == "Celestial") {
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 1.2f
+            paint.color = Color.argb(150, rarityColor)
+            canvas.drawCircle(75f, 76f, 59f, paint)
+            canvas.drawCircle(75f, 76f, 64f, paint)
+            paint.style = Paint.Style.FILL
+        }
+        if (rarity == "Celestial") {
+            paint.color = Color.argb(225, 255, 250, 210)
+            val celestialStar = Path().apply {
+                moveTo(75f, 5f); lineTo(78f, 13f); lineTo(86f, 16f)
+                lineTo(78f, 19f); lineTo(75f, 27f); lineTo(72f, 19f)
+                lineTo(64f, 16f); lineTo(72f, 13f); close()
+            }
+            canvas.drawPath(celestialStar, paint)
+        }
+
         if (aura.isNotBlank() || rarity == "Legendaria" || rarity == "Celestial") {
             paint.color = rarityColor
             canvas.drawCircle(75f, 10f, 3f, paint)
