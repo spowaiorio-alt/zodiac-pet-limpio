@@ -719,36 +719,168 @@ class MainActivity : Activity() {
     }
 
     private fun showBestiary() {
-        val creature = PetZodiac.getCurrent(this)
-        val message = if (creature == null) {
-            "Aún no descubriste criaturas. ¡Tu primer nacimiento te espera!"
+        val creatures = PetZodiac.getCollection(this)
+        val activeId = PetZodiac.getCurrent(this)?.id
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            setBackgroundColor(Color.rgb(17, 14, 39))
+        }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(14), dp(16), dp(18))
+        }
+
+        val summary = TextView(this).apply {
+            text = "✦ ARCHIVO CELESTIAL ✦\n\${creatures.size} criaturas descubiertas · \${creatures.count { it.rarity == "Celestial" }} celestiales"
+            textSize = 17f
+            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+            setTextColor(Color.rgb(255, 226, 174))
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(16), dp(12), dp(16))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(67, 42, 111), Color.rgb(37, 43, 91))
+            ).apply {
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), Color.rgb(142, 111, 220))
+            }
+        }
+        content.addView(summary, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(14) })
+
+        content.addView(bestiarySectionTitle("🐾 CRIATURAS DESCUBIERTAS"))
+        if (creatures.isEmpty()) {
+            content.addView(bestiaryInfoCard("🥚 Tu bestiario está esperando su primer nacimiento. ¡Elegí un huevo y descubrí quién te acompañará!"))
         } else {
-            "COLECCIÓN: ${PetZodiac.collectionCount(this)} criaturas\n" +
-                PetZodiac.getCollection(this).joinToString("\n") { "${it.symbol} ${it.species} · ${it.rarity} · ${it.element}" } +
-                "\n\nHALLAZGOS: ${PetUniverse.totalDiscoveries(this)}/${PetUniverse.totalPossibleDiscoveries()}\n\n" +
-                "${creature.symbol} ${creature.species}\n" +
-                "Rareza: ${creature.rarity}\n" +
-                "Elemento: ${creature.element}\n" +
-                "Color: ${creature.color}\n" +
-                "Ojos: ${creature.eyes}\n" +
-                "Marca: ${creature.mark}\n" +
-                "Don especial: ${creature.gift}\n\n" +
-                "MAESTRÍA PLANETARIA: ${PetUniverse.masteredPlanetsCount(this)}/${PetUniverse.planets.size} mundos\n" +
-                "Completa los tres secretos de un planeta para recibir una recompensa única.\n\n" +
-                "DIARIO DE EXPLORACIÓN\n" +
-                PetUniverse.planets.joinToString("\n") { planet ->
-                    val found = PetUniverse.discoveriesForPlanet(this, planet.id)
-                    val mastery = if (PetUniverse.isPlanetMastered(this, planet.id)) " 🏆 MAESTRÍA" else ""
-                    "${planet.symbol} ${planet.name}: ${found.size}/3$mastery\n" +
-                        if (found.isEmpty()) "  Aún sin hallazgos" else found.joinToString("\n") { "  ✓ $it" }
+            creatures.sortedWith(compareBy<ZodiacCreature> { rarityRank(it.rarity) }.thenBy { it.species })
+                .forEach { creature ->
+                    val active = creature.id == activeId
+                    val card = bestiaryCreatureCard(creature, active)
+                    card.setOnClickListener { showCreatureDossier(creature, active) }
+                    content.addView(card, LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = dp(9) })
                 }
         }
+
+        content.addView(bestiarySectionTitle("🪐 EXPLORACIÓN DEL UNIVERSO"))
+        val total = PetUniverse.totalDiscoveries(this)
+        val possible = PetUniverse.totalPossibleDiscoveries()
+        val mastered = PetUniverse.masteredPlanetsCount(this)
+        content.addView(bestiaryInfoCard(
+            "✨ Hallazgos: $total / $possible\n🏆 Mundos dominados: $mastered / \${PetUniverse.planets.size}\n\nCompleta los tres secretos de cada planeta para alcanzar su maestría."
+        ))
+        PetUniverse.planets.forEach { planet ->
+            val found = PetUniverse.discoveriesForPlanet(this, planet.id)
+            val masteredPlanet = PetUniverse.isPlanetMastered(this, planet.id)
+            val details = if (found.isEmpty()) "Todavía no hay hallazgos en este mundo." else found.joinToString("\n") { "✦ $it" }
+            content.addView(bestiaryInfoCard(
+                "\${planet.symbol} \${planet.name}  ·  \${found.size}/3\${if (masteredPlanet) "  🏆" else ""}\n$details"
+            ))
+        }
+
+        scroll.addView(content)
         AlertDialog.Builder(this)
-            .setTitle("📖 Bestiario y diario zodiacal")
+            .setTitle("📖 Bestiario zodiacal")
+            .setView(scroll)
+            .setPositiveButton("Cerrar", null)
+            .show()
+    }
+
+    private fun rarityRank(rarity: String): Int = when (rarity.lowercase()) {
+        "celestial" -> 0
+        "legendaria" -> 1
+        "épica" -> 2
+        "rara" -> 3
+        "poco común" -> 4
+        else -> 5
+    }
+
+    private fun rarityColor(rarity: String): Int = when (rarity.lowercase()) {
+        "celestial" -> Color.rgb(255, 218, 128)
+        "legendaria" -> Color.rgb(255, 151, 101)
+        "épica" -> Color.rgb(190, 139, 255)
+        "rara" -> Color.rgb(112, 190, 255)
+        "poco común" -> Color.rgb(112, 220, 174)
+        else -> Color.rgb(177, 179, 207)
+    }
+
+    private fun bestiarySectionTitle(value: String): TextView = TextView(this).apply {
+        text = value
+        textSize = 15f
+        typeface = Typeface.create("sans-serif-bold", Typeface.BOLD)
+        setTextColor(Color.rgb(255, 225, 174))
+        setPadding(dp(4), dp(14), dp(4), dp(9))
+    }
+
+    private fun bestiaryCreatureCard(creature: ZodiacCreature, active: Boolean): TextView {
+        val accent = rarityColor(creature.rarity)
+        return TextView(this).apply {
+            text = buildString {
+                append(if (active) "⭐ COMPAÑERA ACTIVA\n" else "")
+                append("\${creature.symbol}  \${creature.species}\n")
+                append("✦ \${creature.rarity.uppercase()}   ·   \${creature.element}\n")
+                append("🎨 \${creature.color}   ·   👁 \${creature.eyes}\n")
+                append("✧ \${creature.mark}\n")
+                append("🎁 Don: \${creature.gift}\n")
+                append("\nToca para ver su ficha completa")
+            }
+            textSize = 13f
+            setTextColor(Color.rgb(238, 234, 255))
+            setPadding(dp(15), dp(13), dp(15), dp(13))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.rgb(47, 39, 78), Color.rgb(27, 27, 57))
+            ).apply {
+                cornerRadius = dp(17).toFloat()
+                setStroke(dp(if (active) 2 else 1), if (active) Color.rgb(255, 218, 128) else accent)
+            }
+            isClickable = true
+            isFocusable = true
+        }
+    }
+
+    private fun bestiaryInfoCard(value: String): TextView = TextView(this).apply {
+        text = value
+        textSize = 13f
+        setTextColor(Color.rgb(221, 216, 243))
+        setPadding(dp(14), dp(12), dp(14), dp(12))
+        background = GradientDrawable().apply {
+            setColor(Color.rgb(31, 29, 59))
+            cornerRadius = dp(15).toFloat()
+            setStroke(dp(1), Color.rgb(77, 68, 116))
+        }
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(8) }
+    }
+
+    private fun showCreatureDossier(creature: ZodiacCreature, active: Boolean) {
+        val born = if (creature.bornAt > 0L) {
+            java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault())
+                .format(java.util.Date(creature.bornAt))
+        } else "Fecha desconocida"
+        val message = """
+            \${creature.symbol}  \${creature.species}
+            \${creature.rarity} · Elemento \${creature.element}
+            \${if (active) "⭐ Es tu compañera activa" else "🐾 Forma parte de tu colección"}
+
+            🎨 Color: \${creature.color}
+            👁 Ojos: \${creature.eyes}
+            ✧ Marca: \${creature.mark}
+            🎁 Don especial: \${creature.gift}
+            📅 Nacimiento: $born
+        """.trimIndent()
+        AlertDialog.Builder(this)
+            .setTitle("✨ Ficha de criatura")
             .setMessage(message)
             .setPositiveButton("Cerrar", null)
             .show()
     }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
 
     private fun showCollectionDialog() {
         val creatures = PetZodiac.getCollection(this)
