@@ -106,9 +106,10 @@ class FloatingPetService : Service() {
         override fun run() {
             if (::petView.isInitialized && !dragging && !reactionActive && !PetTime.isReducedEffects(this@FloatingPetService)) {
                 when (Random.nextInt(100)) {
-                    in 0..44 -> blinkPet()
-                    in 45..79 -> breathePet()
-                    else -> elementalIdle()
+                    in 0..34 -> blinkPet()
+                    in 35..59 -> breathePet()
+                    in 60..79 -> elementalIdle()
+                    else -> speciesIdle()
                 }
             }
 
@@ -425,6 +426,74 @@ class FloatingPetService : Service() {
         // El parpadeo se dibuja en los ojos; el cuerpo no se comprime.
         petView.blink()
     }
+    /** Gesto breve según especie: cada criatura tiene un lenguaje corporal propio. */
+    private fun speciesIdle() {
+        if (!::petView.isInitialized || dragging || reactionActive) return
+        val creature = PetZodiac.getCurrent(this) ?: return
+        val level = PetNeeds.getStats(this).level
+        val branch = PetEvolution.getState(this, creature, level).branchId
+
+        petView.stopIdleMotion()
+        petView.animate().cancel()
+        petView.scaleX = 1f
+        petView.scaleY = 1f
+        petView.rotation = 0f
+        petView.translationY = 0f
+
+        val animator = petView.animate()
+        when {
+            creature.species.contains("Dragón", true) ||
+                creature.species.contains("Fénix", true) ||
+                creature.species.contains("Grifo", true) -> {
+                petView.playIdleMotion(branch)
+                animator.translationY(-10f).rotation(-5f)
+                    .scaleX(1.06f).scaleY(0.96f).setDuration(620)
+            }
+            creature.species.contains("Búho", true) -> {
+                animator.rotation(-9f).translationY(-3f).setDuration(420)
+            }
+            creature.species.contains("Ciervo", true) ||
+                creature.species.contains("Unicornio", true) -> {
+                animator.rotation(4f).translationY(-6f)
+                    .scaleX(1.02f).scaleY(1.03f).setDuration(720)
+            }
+            creature.species.contains("Axolote", true) ||
+                creature.species.contains("Ballena", true) -> {
+                petView.playIdleMotion(branch)
+                animator.translationY(-5f).scaleX(1.045f)
+                    .scaleY(0.98f).setDuration(850)
+            }
+            creature.species.contains("Tortuga", true) -> {
+                animator.scaleX(0.94f).scaleY(1.045f)
+                    .translationY(2f).setDuration(760)
+            }
+            creature.species.contains("Conejo", true) -> {
+                animator.translationY(-14f).scaleX(0.94f)
+                    .scaleY(1.09f).setDuration(360)
+            }
+            creature.species.contains("Zorro", true) ||
+                creature.species.contains("Gato", true) -> {
+                petView.playIdleMotion(branch)
+                animator.rotation(6f).translationY(-4f)
+                    .setDuration(560)
+            }
+            else -> {
+                petView.playIdleMotion(branch)
+                animator.translationY(-7f).scaleX(1.035f)
+                    .scaleY(1.035f).setDuration(650)
+            }
+        }
+        animator.withEndAction {
+            if (::petView.isInitialized) {
+                petView.stopIdleMotion()
+                if (!dragging && !reactionActive) {
+                    petView.animate().scaleX(1f).scaleY(1f).rotation(0f)
+                        .translationY(0f).setDuration(420).start()
+                }
+            }
+        }.start()
+    }
+
 
     private fun celebratePet() {
 
