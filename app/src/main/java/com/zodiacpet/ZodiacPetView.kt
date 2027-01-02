@@ -718,6 +718,21 @@ class ZodiacPetView(context: Context) : View(context) {
             canvas.drawCircle(58f + gazeOffset, 79f, 2f, paint)
             canvas.drawCircle(95f + gazeOffset, 79f, 2f, paint)
         }
+        // Cejas sutiles que refuerzan la lectura de cada emoción.
+        if (expression == "sad" || expression == "excited") {
+            paint.style = Paint.Style.STROKE
+            paint.strokeCap = Paint.Cap.ROUND
+            paint.strokeWidth = 2.4f
+            paint.color = Color.rgb(65, 48, 92)
+            if (expression == "sad") {
+                canvas.drawLine(48f, 61f, 63f, 65f, paint)
+                canvas.drawLine(87f, 65f, 102f, 61f, paint)
+            } else {
+                canvas.drawArc(47f, 56f, 65f, 66f, 190f, 155f, false, paint)
+                canvas.drawArc(85f, 56f, 103f, 66f, 195f, 155f, false, paint)
+            }
+            paint.style = Paint.Style.FILL
+        }
         paint.color = Color.rgb(85, 45, 80)
         canvas.drawCircle(75f, 91f, 3f, paint)
         paint.style = Paint.Style.STROKE; paint.strokeWidth = 2f
