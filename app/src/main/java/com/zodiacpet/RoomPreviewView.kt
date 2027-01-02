@@ -12,7 +12,9 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import android.view.View
 import android.view.MotionEvent
+import android.view.animation.LinearInterpolator
 import kotlin.math.min
+import kotlin.math.sin
 
 /**
  * Vista ilustrada y ligera del refugio. Solo representa la personalización ya guardada:
@@ -35,6 +37,8 @@ class RoomPreviewView(context: Context) : View(context) {
     private var companionTouchArmed = false
     private var affectionProgress = -1f
     private var affectionAnimator: ValueAnimator? = null
+    private var idleAnimator: ValueAnimator? = null
+    private var idlePhase = 0f
 
     fun setOnCompanionTapListener(listener: (() -> Unit)?) {
         onCompanionTap = listener
@@ -99,11 +103,32 @@ class RoomPreviewView(context: Context) : View(context) {
         }
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        startIdleAnimationIfNeeded()
+    }
+
     override fun onDetachedFromWindow() {
+        idleAnimator?.cancel()
+        idleAnimator = null
         affectionAnimator?.cancel()
         affectionAnimator = null
         affectionProgress = -1f
         super.onDetachedFromWindow()
+    }
+
+    private fun startIdleAnimationIfNeeded() {
+        if (!isAttachedToWindow || companion == null || idleAnimator != null) return
+        idleAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 3600L
+            repeatCount = ValueAnimator.INFINITE
+            interpolator = LinearInterpolator()
+            addUpdateListener {
+                idlePhase = it.animatedValue as Float
+                invalidate()
+            }
+            start()
+        }
     }
 
     private fun dp(value: Float) = value * density
@@ -125,6 +150,13 @@ class RoomPreviewView(context: Context) : View(context) {
         dayPeriod = period
         companion = creature
         companionName = petName
+        if (creature == null) {
+            idleAnimator?.cancel()
+            idleAnimator = null
+            idlePhase = 0f
+        } else {
+            startIdleAnimationIfNeeded()
+        }
         companionLevel = stats.level
         companionMood = when {
             stats.energy < 25 -> "tired"
@@ -479,7 +511,13 @@ class RoomPreviewView(context: Context) : View(context) {
     private fun drawCompanion(canvas: Canvas, cw: Float, ch: Float, creature: ZodiacCreature) {
         val cx = cw * .55f
         val cy = ch * .79f
+        val breathing = sin(idlePhase * Math.PI * 2.0).toFloat()
+        val bob = sin(idlePhase * Math.PI * 2.0).toFloat() * dp(2.1f)
         val radius = dp(18f + (companionLevel - 1) * 1.2f)
+        canvas.save()
+        canvas.translate(0f, bob)
+        val breathScale = 1f + breathing * .018f
+        canvas.scale(breathScale, breathScale, cx, cy)
         val base = when (creature.color.lowercase()) {
             "dorado" -> Color.rgb(255, 190, 75)
             "coral" -> Color.rgb(242, 112, 117)
@@ -652,7 +690,8 @@ class RoomPreviewView(context: Context) : View(context) {
 
         // Ojos y expresión simplificados, pero vinculados al estado real.
         paint.color = Color.rgb(38, 28, 57)
-        if (companionMood == "tired") {
+        val blinking = idlePhase in .455f.. .49f
+        if (companionMood == "tired" || blinking) {
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = dp(1.8f)
             canvas.drawLine(cx - radius * .48f, cy - radius * .05f, cx - radius * .2f, cy - radius * .05f, paint)
@@ -690,6 +729,25 @@ class RoomPreviewView(context: Context) : View(context) {
         paint.color = Color.rgb(224, 216, 255)
         canvas.drawText(creature.species, cx, cy + radius * 2.05f, paint)
         paint.textAlign = Paint.Align.LEFT
+
+        // Pequeños gestos ambientales según el ánimo, sin alterar estadísticas.
+        when (companionMood) {
+            "tired" -> {
+                val rise = (idlePhase * 2f) % 1f
+                paint.textAlign = Paint.Align.CENTER
+                paint.textSize = dp(9f)
+                paint.color = Color.argb((190 * (1f - rise)).toInt(), 224, 224, 255)
+                canvas.drawText("Zz", cx + radius * 1.05f, cy - radius * (1.1f + rise * 1.2f), paint)
+            }
+            "excited" -> {
+                val sparkleAlpha = (150 + 100 * kotlin.math.abs(breathing)).toInt().coerceIn(0, 250)
+                paint.color = Color.argb(sparkleAlpha, 255, 224, 145)
+                canvas.drawCircle(cx - radius * 1.5f, cy - radius * 1.55f, dp(2f + kotlin.math.abs(breathing)), paint)
+                canvas.drawCircle(cx + radius * 1.55f, cy - radius * 1.35f, dp(1.6f + kotlin.math.abs(breathing)), paint)
+            }
+        }
+        paint.textAlign = Paint.Align.LEFT
+        canvas.restore()
     }
 
     private fun drawAffectionEffect(canvas: Canvas, cw: Float, ch: Float) {
