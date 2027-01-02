@@ -380,6 +380,8 @@ class FloatingPetService : Service() {
 
         val animator = petView.animate()
         val stats = PetNeeds.getStats(this)
+        val bondLevel = PetBond.bondLevel(this)
+        val bondGrowth = ((bondLevel - 1).coerceIn(0, 9) / 9f)
         when {
             PetTime.isNight() || stats.energy < 20 -> animator
                 .translationY(2f).scaleX(1.02f).scaleY(0.96f)
@@ -389,20 +391,20 @@ class FloatingPetService : Service() {
                 .translationY(1f).setDuration(440)
             else -> when (activePersonality) {
                 "playful" -> animator
-                    .translationY(-17f).scaleX(0.94f).scaleY(1.12f)
-                    .rotation(-5f).setDuration(230)
+                    .translationY(-17f - bondGrowth * 5f).scaleX(0.94f).scaleY(1.12f + bondGrowth * .06f)
+                    .rotation(-5f).setDuration((230L + bondLevel * 12L))
                 "calm" -> animator
-                    .scaleX(1.07f).scaleY(1.07f)
-                    .translationY(-2f).setDuration(520)
+                    .scaleX(1.07f + bondGrowth * .05f).scaleY(1.07f + bondGrowth * .05f)
+                    .translationY(-2f - bondGrowth * 3f).setDuration(520L + bondLevel * 18L)
                 "curious" -> animator
-                    .rotation(-10f).translationY(-5f)
-                    .scaleX(1.04f).scaleY(1.04f).setDuration(310)
+                    .rotation(-10f - bondGrowth * 3f).translationY(-5f - bondGrowth * 3f)
+                    .scaleX(1.04f + bondGrowth * .04f).scaleY(1.04f + bondGrowth * .04f).setDuration(310L + bondLevel * 14L)
                 "mysterious" -> animator
-                    .rotation(8f).scaleX(1.12f).scaleY(0.96f)
-                    .translationY(-7f).setDuration(440)
+                    .rotation(8f).scaleX(1.12f + bondGrowth * .05f).scaleY(0.96f)
+                    .translationY(-7f - bondGrowth * 4f).setDuration(440L + bondLevel * 16L)
                 else -> animator
-                    .scaleX(1.18f).scaleY(1.18f)
-                    .translationY(-4f).setDuration(190)
+                    .scaleX(1.18f + bondGrowth * .07f).scaleY(1.18f + bondGrowth * .07f)
+                    .translationY(-4f - bondGrowth * 4f).setDuration(190L + bondLevel * 15L)
             }
         }
 
