@@ -230,7 +230,7 @@ class ZodiacPetView(context: Context) : View(context) {
         canvas.restore()
 
         // Alas para criaturas aladas y evoluciones avanzadas
-        if (species.contains("Fénix", true) || species.contains("Dragón", true) || stage >= 3) {
+        if (species.contains("Fénix", true) || species.contains("Dragón", true) || species.contains("Grifo", true) || stage >= 3) {
             paint.style = Paint.Style.FILL
             paint.color = lighten(base, 25)
             canvas.save()
@@ -287,6 +287,62 @@ class ZodiacPetView(context: Context) : View(context) {
                 paint.color = rarityColor
                 canvas.drawCircle(29f, 23f, 3f, paint)
                 canvas.drawCircle(121f, 23f, 3f, paint)
+            }
+            species.contains("Grifo", true) -> {
+                paint.style = Paint.Style.FILL
+                paint.color = Color.rgb(235, 195, 125)
+                val beak = Path().apply {
+                    moveTo(68f, 82f); lineTo(82f, 82f); lineTo(75f, 99f); close()
+                }
+                canvas.drawPath(beak, paint)
+                paint.color = lighten(base, 65)
+                canvas.drawOval(34f, 92f, 116f, 132f, paint)
+                paint.color = rarityColor
+                canvas.drawCircle(75f, 91f, 2.5f, paint)
+            }
+            species.contains("Unicornio", true) -> {
+                paint.color = Color.rgb(255, 235, 190)
+                val horn = Path().apply {
+                    moveTo(69f, 52f); lineTo(75f, 8f); lineTo(82f, 52f); close()
+                }
+                canvas.drawPath(horn, paint)
+                paint.color = Color.rgb(255, 170, 220)
+                canvas.drawLine(71f, 42f, 79f, 31f, paint)
+                paint.color = Color.rgb(255, 205, 235)
+                canvas.drawOval(38f, 43f, 58f, 69f, paint)
+                canvas.drawOval(92f, 43f, 112f, 69f, paint)
+            }
+            species.contains("Axolote", true) -> {
+                paint.color = Color.rgb(255, 145, 185)
+                for (side in listOf(-1f, 1f)) {
+                    val x = if (side < 0f) 35f else 115f
+                    for (i in 0..2) {
+                        val y = 66f + i * 10f
+                        canvas.drawCircle(x + side * (i * 2f), y, 4.2f, paint)
+                        canvas.drawCircle(x + side * (i * 2f), y - 3f, 1.5f, paint)
+                    }
+                }
+                paint.color = lighten(base, 70)
+                canvas.drawOval(52f, 93f, 98f, 119f, paint)
+                paint.color = Color.rgb(255, 190, 210)
+                canvas.drawOval(69f, 91f, 81f, 98f, paint)
+            }
+            species.contains("Tortuga", true) -> {
+                paint.color = darken(base)
+                canvas.drawOval(39f, 86f, 111f, 130f, paint)
+                paint.color = lighten(base, 75)
+                canvas.drawOval(45f, 91f, 105f, 124f, paint)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 2f
+                paint.color = rarityColor
+                canvas.drawLine(75f, 92f, 75f, 123f, paint)
+                canvas.drawLine(49f, 106f, 101f, 106f, paint)
+                canvas.drawLine(58f, 94f, 58f, 119f, paint)
+                canvas.drawLine(92f, 94f, 92f, 119f, paint)
+                paint.style = Paint.Style.FILL
+                paint.color = base
+                canvas.drawCircle(42f, 119f, 9f, paint)
+                canvas.drawCircle(108f, 119f, 9f, paint)
             }
             species.contains("Fénix", true) -> {
                 paint.style = Paint.Style.FILL
@@ -367,6 +423,33 @@ class ZodiacPetView(context: Context) : View(context) {
                 canvas.drawPath(bib, paint)
                 paint.color = Color.rgb(255, 245, 190)
                 canvas.drawCircle(75f, 108f, 3f, paint)
+            }
+            species.contains("Grifo", true) -> {
+                paint.color = Color.rgb(245, 195, 105)
+                val beak = Path().apply {
+                    moveTo(69f, 83f); lineTo(81f, 83f); lineTo(75f, 96f); close()
+                }
+                canvas.drawPath(beak, paint)
+                paint.color = lighten(base, 85)
+                canvas.drawOval(54f, 96f, 96f, 120f, paint)
+            }
+            species.contains("Unicornio", true) -> {
+                paint.color = Color.rgb(255, 220, 240)
+                canvas.drawOval(54f, 96f, 96f, 120f, paint)
+                paint.color = Color.rgb(255, 190, 225)
+                canvas.drawArc(42f, 43f, 108f, 83f, 190f, 160f, false, paint)
+            }
+            species.contains("Axolote", true) -> {
+                paint.color = lighten(base, 65)
+                canvas.drawOval(53f, 91f, 97f, 118f, paint)
+                paint.color = Color.rgb(255, 135, 175)
+                canvas.drawCircle(75f, 97f, 3f, paint)
+            }
+            species.contains("Tortuga", true) -> {
+                paint.color = lighten(base, 70)
+                canvas.drawOval(57f, 91f, 93f, 117f, paint)
+                paint.color = Color.rgb(70, 105, 75)
+                canvas.drawCircle(75f, 98f, 2f, paint)
             }
             species.contains("Búho", true) -> {
                 paint.color = Color.argb(115, 255, 235, 180)
