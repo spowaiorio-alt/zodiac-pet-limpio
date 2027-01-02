@@ -13,6 +13,7 @@ import android.graphics.Typeface
 import android.view.View
 import android.view.MotionEvent
 import android.view.animation.LinearInterpolator
+import android.view.animation.AccelerateDecelerateInterpolator
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.cos
@@ -41,6 +42,9 @@ class RoomPreviewView(context: Context) : View(context) {
     private var affectionProgress = -1f
     private var affectionAnimator: ValueAnimator? = null
     private var idleAnimator: ValueAnimator? = null
+    private var roomActionAnimator: ValueAnimator? = null
+    private var roomActionOffsetX = 0f
+    private var roomActionOffsetY = 0f
     private var idlePhase = 0f
 
     fun setOnCompanionTapListener(listener: (() -> Unit)?) {
@@ -51,6 +55,31 @@ class RoomPreviewView(context: Context) : View(context) {
     fun setOnRoomObjectTapListener(listener: ((String) -> Unit)?) {
         onRoomObjectTap = listener
         isClickable = listener != null || onCompanionTap != null
+    }
+
+    fun animateRoomInteraction(objectId: String) {
+        val targetX = when (objectId) {
+            "bed" -> dp(86.7f)
+            "crystal" -> dp(-10.2f)
+            else -> 0f
+        }
+        val targetY = when (objectId) {
+            "bed" -> dp(-5.1f)
+            "crystal" -> dp(-28.3f)
+            else -> 0f
+        }
+        roomActionAnimator?.cancel()
+        roomActionAnimator = ValueAnimator.ofFloat(0f, 1f, 0f).apply {
+            duration = 1050L
+            interpolator = AccelerateDecelerateInterpolator()
+            addUpdateListener {
+                val progress = it.animatedValue as Float
+                roomActionOffsetX = targetX * progress
+                roomActionOffsetY = targetY * progress
+                invalidate()
+            }
+            start()
+        }
     }
 
     private fun roomObjectAt(x: Float, y: Float, cw: Float, ch: Float): String? {
@@ -149,6 +178,10 @@ class RoomPreviewView(context: Context) : View(context) {
     override fun onDetachedFromWindow() {
         idleAnimator?.cancel()
         idleAnimator = null
+        roomActionAnimator?.cancel()
+        roomActionAnimator = null
+        roomActionOffsetX = 0f
+        roomActionOffsetY = 0f
         affectionAnimator?.cancel()
         affectionAnimator = null
         affectionProgress = -1f
@@ -574,8 +607,8 @@ class RoomPreviewView(context: Context) : View(context) {
     }
 
     private fun drawCompanion(canvas: Canvas, cw: Float, ch: Float, creature: ZodiacCreature) {
-        val cx = cw * .55f
-        val cy = ch * .79f
+        val cx = cw * .55f + roomActionOffsetX
+        val cy = ch * .79f + roomActionOffsetY
         val breathing = sin(idlePhase * Math.PI * 2.0).toFloat()
         val bob = breathing * dp(2.1f)
         val wingLift = breathing * dp(2.6f)
