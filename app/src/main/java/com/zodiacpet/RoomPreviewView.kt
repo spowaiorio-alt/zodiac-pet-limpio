@@ -102,7 +102,6 @@ class RoomPreviewView(context: Context) : View(context) {
                     return true
                 }
                 if (shouldUseObject && selectedObject != null) {
-                    performClick()
                     onRoomObjectTap?.invoke(selectedObject)
                     return true
                 }
