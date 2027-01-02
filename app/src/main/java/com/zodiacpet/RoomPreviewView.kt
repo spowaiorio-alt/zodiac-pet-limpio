@@ -35,7 +35,9 @@ class RoomPreviewView(context: Context) : View(context) {
     private var companionLevel = 1
     private var companionMood = "happy"
     private var onCompanionTap: (() -> Unit)? = null
+    private var onRoomObjectTap: ((String) -> Unit)? = null
     private var companionTouchArmed = false
+    private var roomObjectTouchArmed: String? = null
     private var affectionProgress = -1f
     private var affectionAnimator: ValueAnimator? = null
     private var idleAnimator: ValueAnimator? = null
@@ -43,45 +45,81 @@ class RoomPreviewView(context: Context) : View(context) {
 
     fun setOnCompanionTapListener(listener: (() -> Unit)?) {
         onCompanionTap = listener
-        isClickable = listener != null
+        isClickable = listener != null || onRoomObjectTap != null
+    }
+
+    fun setOnRoomObjectTapListener(listener: ((String) -> Unit)?) {
+        onRoomObjectTap = listener
+        isClickable = listener != null || onCompanionTap != null
+    }
+
+    private fun roomObjectAt(x: Float, y: Float, cw: Float, ch: Float): String? {
+        val bedX = cw * .805f
+        val bedY = ch * .765f
+        val bedRadius = dp(22f)
+        if ((x - bedX) * (x - bedX) + (y - bedY) * (y - bedY) <= bedRadius * bedRadius) {
+            return "bed"
+        }
+        val crystalX = cw * .52f
+        val crystalY = ch * .65f
+        val crystalRadius = dp(17f)
+        if ((x - crystalX) * (x - crystalX) + (y - crystalY) * (y - crystalY) <= crystalRadius * crystalRadius) {
+            return "crystal"
+        }
+        return null
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val scale = min(width / (340f * density), height / (202f * density))
-        if (scale <= 0f || companion == null || onCompanionTap == null) return false
+        if (scale <= 0f || companion == null) return false
         val sceneX = event.x / scale
         val sceneY = event.y / scale
-        val centerX = (width / scale) * .55f
-        val centerY = (height / scale) * .79f
+        val cw = width / scale
+        val ch = height / scale
+        val centerX = cw * .55f
+        val centerY = ch * .79f
         val dx = sceneX - centerX
         val dy = sceneY - centerY
-        val hitRadius = dp(42f)
+        val hitRadius = dp(27f)
         val insidePet = dx * dx + dy * dy <= hitRadius * hitRadius
+        val objectAtPoint = roomObjectAt(sceneX, sceneY, cw, ch)
 
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                companionTouchArmed = insidePet
-                return companionTouchArmed
+                roomObjectTouchArmed = if (!insidePet) objectAtPoint else null
+                companionTouchArmed = insidePet && objectAtPoint == null
+                return companionTouchArmed || roomObjectTouchArmed != null
             }
             MotionEvent.ACTION_UP -> {
-                val shouldPet = companionTouchArmed && insidePet
+                val shouldPet = companionTouchArmed && insidePet && objectAtPoint == null
+                val shouldUseObject = roomObjectTouchArmed != null &&
+                    roomObjectTouchArmed == objectAtPoint
+                val selectedObject = roomObjectTouchArmed
                 companionTouchArmed = false
+                roomObjectTouchArmed = null
                 if (shouldPet) {
                     performClick()
+                    return true
+                }
+                if (shouldUseObject && selectedObject != null) {
+                    performClick()
+                    onRoomObjectTap?.invoke(selectedObject)
                     return true
                 }
                 return false
             }
             MotionEvent.ACTION_MOVE -> {
                 if (!insidePet) companionTouchArmed = false
-                return companionTouchArmed
+                if (objectAtPoint != roomObjectTouchArmed) roomObjectTouchArmed = null
+                return companionTouchArmed || roomObjectTouchArmed != null
             }
             MotionEvent.ACTION_CANCEL -> {
                 companionTouchArmed = false
+                roomObjectTouchArmed = null
                 return false
             }
         }
-        return companionTouchArmed
+        return companionTouchArmed || roomObjectTouchArmed != null
     }
 
     override fun performClick(): Boolean {
