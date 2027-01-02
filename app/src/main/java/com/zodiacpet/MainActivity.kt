@@ -183,7 +183,9 @@ class MainActivity : Activity() {
                 refreshAll()
                 val companionLabel = prefs.getString("pet_name", "")?.takeIf { it.isNotBlank() }
                     ?: creature.species
-                Toast.makeText(this, "💗 $companionLabel recibió una caricia.", Toast.LENGTH_SHORT).show()
+                val speciesMessage = PetCharacter.getSpeciesGreeting(this, companionLabel)
+                val personalityReaction = PetCharacter.getReaction(this)
+                Toast.makeText(this, "$speciesMessage $personalityReaction", Toast.LENGTH_SHORT).show()
             }
         }
         roomPreview.setOnRoomObjectTapListener { objectId ->
