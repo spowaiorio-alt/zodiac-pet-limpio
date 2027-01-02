@@ -389,6 +389,7 @@ class FloatingPetService : Service() {
         val level = PetNeeds.getStats(this).level
         val branch = creature?.let { PetEvolution.getState(this, it, level).branchId } ?: "cosmic"
         petView.animate().cancel()
+        petView.playIdleMotion(branch)
         petView.scaleX = 1f
         petView.scaleY = 1f
         petView.rotation = 0f
@@ -405,9 +406,12 @@ class FloatingPetService : Service() {
             else -> animator.rotation(8f).scaleX(1.08f).scaleY(1.08f).translationY(-11f).setDuration(600)
         }
         animator.withEndAction {
-            if (::petView.isInitialized && !dragging && !reactionActive) {
-                petView.animate().scaleX(1f).scaleY(1f).rotation(0f)
-                    .translationY(0f).setDuration(550).start()
+            if (::petView.isInitialized) {
+                petView.stopIdleMotion()
+                if (!dragging && !reactionActive) {
+                    petView.animate().scaleX(1f).scaleY(1f).rotation(0f)
+                        .translationY(0f).setDuration(550).start()
+                }
             }
         }.start()
     }
