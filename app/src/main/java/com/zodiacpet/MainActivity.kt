@@ -9,6 +9,8 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
@@ -73,23 +75,30 @@ class MainActivity : Activity() {
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(28, 30, 28, 30)
-            setBackgroundColor(Color.rgb(16, 13, 36))
+            setPadding(22, 26, 22, 30)
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.rgb(12, 10, 32), Color.rgb(27, 18, 58), Color.rgb(12, 14, 38))
+            )
         }
 
         val title = TextView(this).apply {
             text = "✦ ZODIAC PET ✦"
-            textSize = 28f
-            setTextColor(Color.rgb(255, 223, 160))
+            textSize = 30f
+            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+            setTextColor(Color.rgb(255, 226, 170))
             gravity = Gravity.CENTER
+            setShadowLayer(18f, 0f, 0f, Color.rgb(135, 91, 255))
+            setPadding(0, 8, 0, 2)
         }
 
         val subtitle = TextView(this).apply {
             text = "Tu compañero celestial"
-            textSize = 17f
-            setTextColor(Color.WHITE)
+            textSize = 16f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setTextColor(Color.rgb(204, 198, 232))
             gravity = Gravity.CENTER
-            setPadding(0, 10, 0, 20)
+            setPadding(0, 8, 0, 22)
         }
 
         nameInput = EditText(this).apply {
@@ -98,6 +107,12 @@ class MainActivity : Activity() {
             setTextColor(Color.WHITE)
             setHintTextColor(Color.LTGRAY)
             textSize = 16f
+            setPadding(18, 12, 18, 12)
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(35, 29, 67))
+                cornerRadius = 18f
+                setStroke(1, Color.rgb(111, 91, 170))
+            }
         }
 
         val saveNameButton = makeButton("GUARDAR NOMBRE") {
@@ -533,10 +548,19 @@ class MainActivity : Activity() {
     private fun makeTitle(textValue: String): TextView {
         return TextView(this).apply {
             text = textValue
-            textSize = 21f
-            setTextColor(Color.rgb(255, 223, 160))
+            textSize = 19f
+            typeface = Typeface.create("sans-serif-bold", Typeface.BOLD)
+            setTextColor(Color.rgb(255, 225, 174))
             gravity = Gravity.CENTER
-            setPadding(0, 28, 0, 12)
+            setPadding(14, 15, 14, 13)
+            background = GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(48, 35, 91), Color.rgb(35, 31, 75), Color.rgb(48, 35, 91))
+            ).apply {
+                cornerRadius = 20f
+                setStroke(1, Color.rgb(100, 82, 155))
+            }
+            elevation = 3f
         }
     }
 
@@ -547,6 +571,18 @@ class MainActivity : Activity() {
         return Button(this).apply {
             text = textValue
             textSize = 14f
+            typeface = Typeface.create("sans-serif-bold", Typeface.BOLD)
+            isAllCaps = false
+            setTextColor(Color.rgb(248, 244, 255))
+            setPadding(18, 12, 18, 12)
+            background = GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(91, 62, 157), Color.rgb(63, 55, 133))
+            ).apply {
+                cornerRadius = 18f
+                setStroke(1, Color.rgb(147, 119, 218))
+            }
+            elevation = 4f
             setOnClickListener {
                 action()
             }
