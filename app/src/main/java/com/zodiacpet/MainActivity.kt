@@ -178,10 +178,29 @@ class MainActivity : Activity() {
             val creature = PetZodiac.getCurrent(this)
             if (creature != null) {
                 PetNeeds.pet(this)
+                PetBond.record(this, "Una caricia en el refugio")
+                showProgressUpdate(PetProgress.recordAction(this, PetProgress.PET))
                 refreshAll()
                 val companionLabel = prefs.getString("pet_name", "")?.takeIf { it.isNotBlank() }
                     ?: creature.species
                 Toast.makeText(this, "💗 $companionLabel recibió una caricia.", Toast.LENGTH_SHORT).show()
+            }
+        }
+        roomPreview.setOnRoomObjectTapListener { objectId ->
+            when (objectId) {
+                "bed" -> {
+                    PetNeeds.sleep(this)
+                    PetBond.record(this, "Descanso en su cama del refugio")
+                    refreshAll()
+                    Toast.makeText(this, "🌙 Tu mascota se acomodó para descansar.", Toast.LENGTH_SHORT).show()
+                }
+                "crystal" -> {
+                    PetNeeds.play(this)
+                    PetBond.record(this, "Jugó con el cristal mágico del refugio")
+                    showProgressUpdate(PetProgress.recordAction(this, PetProgress.PLAY))
+                    refreshAll()
+                    Toast.makeText(this, "✨ ¡El cristal despertó su curiosidad!", Toast.LENGTH_SHORT).show()
+                }
             }
         }
         val roomButton = makeButton("🎨 PERSONALIZAR HABITACIÓN") { showDecorationDialog() }
@@ -1089,7 +1108,7 @@ ${if (event.claimed) "Recompensa ya reclamada esta semana." else if (event.compl
             }
         }
         val room = PetUniverse.getRoom(this)
-        roomText.text = "🏡 ${room.roomName} · ${room.decoration}\n👑 ${room.accessory}  ·  💗 Toca a tu mascota para acariciarla"
+        roomText.text = "🏡 ${room.roomName} · ${room.decoration}\n👑 ${room.accessory}\n💗 Mascota: acariciar  ·  🌙 Cama: descansar  ·  ✨ Cristal: jugar"
         roomPreview.updateRoom(
             room,
             PetTime.getActivePlanetName(this),
