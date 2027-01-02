@@ -34,6 +34,7 @@ class RoomPreviewView(context: Context) : View(context) {
     private var companion: ZodiacCreature? = null
     private var companionName = ""
     private var companionLevel = 1
+    private var companionBondLevel = 1
     private var companionMood = "happy"
     private var effectsReduced = false
     private var onCompanionTap: (() -> Unit)? = null
@@ -227,7 +228,8 @@ class RoomPreviewView(context: Context) : View(context) {
         petName: String,
         stats: PetStats,
         reducedEffects: Boolean = false,
-        personalityId: String = "affectionate"
+        personalityId: String = "affectionate",
+        bondLevel: Int = 1
     ) {
         effectsReduced = reducedEffects
         roomName = room.roomName
@@ -257,6 +259,7 @@ class RoomPreviewView(context: Context) : View(context) {
             affectionProgress = -1f
         }
         companionLevel = stats.level
+        companionBondLevel = bondLevel.coerceIn(1, 10)
         companionMood = when {
             dayPeriod == "Noche" || stats.energy < 20 -> "tired"
             stats.hunger < 25 || stats.affection < 25 -> "sad"
@@ -921,6 +924,13 @@ class RoomPreviewView(context: Context) : View(context) {
         paint.textSize = dp(7f)
         paint.color = Color.rgb(224, 216, 255)
         canvas.drawText(creature.species, cx, cy + radius * 2.05f, paint)
+        paint.textSize = dp(7f)
+        paint.color = when (companionBondLevel) {
+            in 8..10 -> Color.rgb(255, 211, 125)
+            in 5..7 -> Color.rgb(255, 158, 205)
+            else -> Color.rgb(194, 184, 226)
+        }
+        canvas.drawText("♥ VÍNCULO $companionBondLevel", cx, cy + radius * 2.42f, paint)
         if (roomActionProgress > .04f) {
             paint.textAlign = Paint.Align.CENTER
             paint.textSize = dp(10f)
