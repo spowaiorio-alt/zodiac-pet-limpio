@@ -24,6 +24,7 @@ class RoomPreviewView(context: Context) : View(context) {
     private var accessory = "Sin accesorio"
     private var planetName = "Luminara"
     private var planetSymbol = "🌟"
+    private var dayPeriod = "Noche"
     private var companion: ZodiacCreature? = null
     private var companionName = ""
     private var companionLevel = 1
@@ -35,6 +36,7 @@ class RoomPreviewView(context: Context) : View(context) {
         room: RoomState,
         planet: String,
         symbol: String,
+        period: String,
         creature: ZodiacCreature?,
         petName: String,
         stats: PetStats
@@ -44,6 +46,7 @@ class RoomPreviewView(context: Context) : View(context) {
         accessory = room.accessory
         planetName = planet
         planetSymbol = symbol
+        dayPeriod = period
         companion = creature
         companionName = petName
         companionLevel = stats.level
@@ -105,12 +108,18 @@ class RoomPreviewView(context: Context) : View(context) {
         val window = RectF(cw * .36f, dp(22f), cw * .76f, ch * .66f)
         paint.color = Color.argb(210, 13, 15, 49)
         canvas.drawRoundRect(window, dp(14f), dp(14f), paint)
-        val skyColor = when {
+        val planetSky = when {
             planetName.contains("Nereida", true) -> Color.rgb(64, 174, 222)
             planetName.contains("Silvara", true) -> Color.rgb(87, 190, 137)
             planetName.contains("Ignis", true) -> Color.rgb(239, 119, 91)
             planetName.contains("Nebular", true) -> Color.rgb(166, 121, 244)
             else -> Color.rgb(255, 204, 133)
+        }
+        val skyColor = when (dayPeriod) {
+            "Amanecer" -> Color.rgb(255, 151, 170)
+            "Día" -> planetSky
+            "Atardecer" -> Color.rgb(244, 133, 111)
+            else -> Color.rgb(76, 83, 157)
         }
         paint.shader = LinearGradient(window.left, window.top, window.right, window.bottom,
             Color.rgb(24, 35, 83), skyColor, Shader.TileMode.CLAMP)
@@ -120,9 +129,16 @@ class RoomPreviewView(context: Context) : View(context) {
         paint.color = Color.argb(170, 226, 224, 255)
         canvas.drawLine(window.centerX(), window.top, window.centerX(), window.bottom, paint)
         canvas.drawLine(window.left, window.centerY(), window.right, window.centerY(), paint)
-        paint.color = skyColor
-        canvas.drawCircle(window.centerX() + dp(24f), window.centerY() - dp(8f), dp(13f), paint)
-        paint.color = Color.argb(150, 255, 255, 255)
+        if (dayPeriod == "Noche") {
+            paint.color = Color.rgb(238, 239, 255)
+            canvas.drawCircle(window.centerX() + dp(24f), window.centerY() - dp(8f), dp(10f), paint)
+            paint.color = Color.rgb(90, 94, 157)
+            canvas.drawCircle(window.centerX() + dp(29f), window.centerY() - dp(12f), dp(9f), paint)
+        } else {
+            paint.color = skyColor
+            canvas.drawCircle(window.centerX() + dp(24f), window.centerY() - dp(8f), dp(13f), paint)
+        }
+        paint.color = Color.argb(if (dayPeriod == "Noche") 225 else 95, 255, 255, 255)
         val starPoints = arrayOf(
             window.left + dp(18f) to window.top + dp(20f),
             window.left + dp(48f) to window.top + dp(42f),
@@ -130,6 +146,20 @@ class RoomPreviewView(context: Context) : View(context) {
             window.left + dp(118f) to window.top + dp(55f)
         )
         starPoints.forEach { (x, y) -> canvas.drawCircle(x, y, dp(1.8f), paint) }
+        if (dayPeriod == "Noche") {
+            val nightStars = arrayOf(
+                window.left + dp(28f) to window.top + dp(66f),
+                window.left + dp(65f) to window.top + dp(78f),
+                window.left + dp(104f) to window.top + dp(34f),
+                window.left + dp(136f) to window.top + dp(72f),
+                window.left + dp(145f) to window.top + dp(27f)
+            )
+            nightStars.forEach { (x, y) ->
+                canvas.drawCircle(x, y, dp(1.5f), paint)
+                canvas.drawLine(x - dp(3f), y, x + dp(3f), y, paint)
+                canvas.drawLine(x, y - dp(3f), x, y + dp(3f), paint)
+            }
+        }
 
         // Estantería lateral.
         paint.color = Color.rgb(49, 35, 77)
@@ -348,6 +378,15 @@ class RoomPreviewView(context: Context) : View(context) {
         paint.color = Color.rgb(255, 230, 240)
         canvas.drawCircle(cx - radius * .55f, cy + radius * .2f, dp(2.2f), paint)
         canvas.drawCircle(cx + radius * .55f, cy + radius * .2f, dp(2.2f), paint)
+        paint.color = Color.rgb(72, 39, 70)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = dp(1.3f)
+        when (companionMood) {
+            "excited" -> canvas.drawArc(cx - dp(4f), cy + dp(1f), cx + dp(4f), cy + dp(8f), 0f, 180f, false, paint)
+            "sad" -> canvas.drawArc(cx - dp(4f), cy + dp(4f), cx + dp(4f), cy + dp(10f), 180f, 180f, false, paint)
+            else -> canvas.drawLine(cx - dp(3f), cy + dp(5f), cx + dp(3f), cy + dp(5f), paint)
+        }
+        paint.style = Paint.Style.FILL
 
         paint.color = glow
         paint.style = Paint.Style.STROKE
