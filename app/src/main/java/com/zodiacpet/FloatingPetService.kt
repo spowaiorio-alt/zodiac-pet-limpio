@@ -490,6 +490,25 @@ class FloatingPetService : Service() {
                 animator.rotation(-3f).scaleX(0.97f).scaleY(1.01f)
                     .setDuration(820)
             }
+            stats.happiness >= 45 && stats.energy >= 35 && Random.nextInt(100) < 35 -> {
+                // Una parte de los gestos espontáneos refleja el carácter elegido.
+                // El resto queda libre para conservar los movimientos propios de cada especie.
+                when (activePersonality) {
+                    "playful" -> animator.translationY(-15f).scaleX(0.93f)
+                        .scaleY(1.11f).rotation(-4f).setDuration(390)
+                    "calm" -> animator.scaleX(1.045f).scaleY(1.045f)
+                        .translationY(-2f).setDuration(1050)
+                    "curious" -> animator.rotation(-9f).translationY(-5f)
+                        .scaleX(1.035f).scaleY(1.02f).setDuration(470)
+                    "mysterious" -> {
+                        petView.playIdleMotion(branch)
+                        animator.rotation(7f).translationY(-8f)
+                            .scaleX(1.08f).scaleY(0.97f).setDuration(760)
+                    }
+                    else -> animator.scaleX(1.07f).scaleY(1.07f)
+                        .translationY(-3f).setDuration(620)
+                }
+            }
             stats.happiness >= 85 && stats.energy >= 55 -> {
                 // Cuando está feliz y descansada, celebra con un pequeño saltito.
                 animator.translationY(-13f).scaleX(0.96f).scaleY(1.08f)
