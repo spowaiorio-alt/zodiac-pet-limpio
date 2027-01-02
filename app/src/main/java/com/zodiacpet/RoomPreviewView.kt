@@ -210,9 +210,6 @@ class RoomPreviewView(context: Context) : View(context) {
         canvas.drawRoundRect(RectF(bed.left + dp(10f), bed.top + dp(10f),
             bed.right - dp(10f), bed.top + dp(27f)), dp(7f), dp(7f), paint)
 
-        // La criatura activa descansa en su alfombra, dentro de su propio hogar.
-        companion?.let { drawCompanion(canvas, cw, ch, it) }
-
         // Cristal decorativo central.
         val crystal = Path().apply {
             moveTo(cw * .52f, ch * .57f)
@@ -225,6 +222,9 @@ class RoomPreviewView(context: Context) : View(context) {
         canvas.drawPath(crystal, paint)
         paint.color = Color.argb(130, 255, 255, 255)
         canvas.drawLine(cw * .52f, ch * .59f, cw * .52f, ch * .70f, paint)
+
+        // La criatura activa descansa en su alfombra, dentro de su propio hogar.
+        companion?.let { drawCompanion(canvas, cw, ch, it) }
 
         // Nombre del refugio y mundo actual.
         paint.typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
@@ -249,6 +249,7 @@ class RoomPreviewView(context: Context) : View(context) {
         canvas.drawRoundRect(RectF(.5f, .5f, cw - .5f, ch - .5f), dp(18f), dp(18f), paint)
         paint.style = Paint.Style.FILL
         canvas.restore()
+    }
 
     private fun drawCompanion(canvas: Canvas, cw: Float, ch: Float, creature: ZodiacCreature) {
         val cx = cw * .55f
@@ -363,6 +364,5 @@ class RoomPreviewView(context: Context) : View(context) {
         paint.color = Color.rgb(224, 216, 255)
         canvas.drawText(creature.species, cx, cy + radius * 2.05f, paint)
         paint.textAlign = Paint.Align.LEFT
-    }
     }
 }
