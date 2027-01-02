@@ -379,22 +379,31 @@ class FloatingPetService : Service() {
         petView.translationY = 0f
 
         val animator = petView.animate()
-        when (activePersonality) {
-            "playful" -> animator
-                .translationY(-17f).scaleX(0.94f).scaleY(1.12f)
-                .rotation(-5f).setDuration(230)
-            "calm" -> animator
-                .scaleX(1.07f).scaleY(1.07f)
-                .translationY(-2f).setDuration(520)
-            "curious" -> animator
-                .rotation(-10f).translationY(-5f)
-                .scaleX(1.04f).scaleY(1.04f).setDuration(310)
-            "mysterious" -> animator
-                .rotation(8f).scaleX(1.12f).scaleY(0.96f)
-                .translationY(-7f).setDuration(440)
-            else -> animator
-                .scaleX(1.18f).scaleY(1.18f)
-                .translationY(-4f).setDuration(190)
+        val stats = PetNeeds.getStats(this)
+        when {
+            PetTime.isNight() || stats.energy < 20 -> animator
+                .translationY(2f).scaleX(1.02f).scaleY(0.96f)
+                .setDuration(430)
+            stats.hunger < 25 || stats.affection < 25 || stats.happiness < 25 -> animator
+                .rotation(-3f).scaleX(0.98f).scaleY(1.02f)
+                .translationY(1f).setDuration(440)
+            else -> when (activePersonality) {
+                "playful" -> animator
+                    .translationY(-17f).scaleX(0.94f).scaleY(1.12f)
+                    .rotation(-5f).setDuration(230)
+                "calm" -> animator
+                    .scaleX(1.07f).scaleY(1.07f)
+                    .translationY(-2f).setDuration(520)
+                "curious" -> animator
+                    .rotation(-10f).translationY(-5f)
+                    .scaleX(1.04f).scaleY(1.04f).setDuration(310)
+                "mysterious" -> animator
+                    .rotation(8f).scaleX(1.12f).scaleY(0.96f)
+                    .translationY(-7f).setDuration(440)
+                else -> animator
+                    .scaleX(1.18f).scaleY(1.18f)
+                    .translationY(-4f).setDuration(190)
+            }
         }
 
         animator.withEndAction {
