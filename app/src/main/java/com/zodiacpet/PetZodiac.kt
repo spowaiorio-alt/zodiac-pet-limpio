@@ -39,21 +39,21 @@ object PetZodiac {
             listOf("Dorado", "Coral", "Naranja estelar"),
             listOf("Llama amistosa", "Destello solar")),
         Egg("water", "Huevo Lunar", "Agua", "🌙",
-            listOf("Zorrito Lunar", "Ballena Celeste"),
+            listOf("Zorrito Lunar", "Ballena Celeste", "Axolote Mágico"),
             listOf("Azul galaxia", "Lavanda", "Turquesa"),
-            listOf("Burbuja sanadora", "Bruma lunar")),
+            listOf("Burbuja sanadora", "Bruma lunar", "Pulso acuático")),
         Egg("earth", "Huevo Cristal", "Tierra", "💎",
-            listOf("Conejito Cristal", "Ciervo Musgo"),
+            listOf("Conejito Cristal", "Ciervo Musgo", "Tortuga Ancestral"),
             listOf("Menta", "Verde esmeralda", "Rosa cuarzo"),
-            listOf("Pétalos brillantes", "Escudo de cristal")),
+            listOf("Pétalos brillantes", "Escudo de cristal", "Raíz protectora")),
         Egg("air", "Huevo Aurora", "Aire", "🌈",
-            listOf("Gatito Aurora", "Búho de Nubes"),
+            listOf("Gatito Aurora", "Búho de Nubes", "Grifo Imperial"),
             listOf("Rosa aurora", "Celeste", "Violeta"),
-            listOf("Brisa luminosa", "Polvo de estrellas")),
+            listOf("Brisa luminosa", "Polvo de estrellas", "Vuelo majestuoso")),
         Egg("cosmic", "Huevo Cósmico", "Éter", "✨",
-            listOf("Dragón Nebular", "Gatito Astral", "Zorrito Estelar"),
+            listOf("Dragón Nebular", "Gatito Astral", "Zorrito Estelar", "Unicornio de Aurora"),
             listOf("Índigo", "Plateado", "Arcoíris cósmico"),
-            listOf("Salto estelar", "Aura protectora", "Luz de cometa"))
+            listOf("Salto estelar", "Aura protectora", "Luz de cometa", "Destello arcoíris"))
     )
 
     fun getCurrent(context: Context): ZodiacCreature? {
