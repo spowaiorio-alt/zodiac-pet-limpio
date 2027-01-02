@@ -1089,7 +1089,7 @@ ${if (event.claimed) "Recompensa ya reclamada esta semana." else if (event.compl
             }
         }
         val room = PetUniverse.getRoom(this)
-        roomText.text = "🏡 ${room.roomName}   ·   👑 ${room.accessory}"
+        roomText.text = "🏡 ${room.roomName} · ${room.decoration}\n👑 ${room.accessory}  ·  💗 Toca a tu mascota para acariciarla"
         roomPreview.updateRoom(
             room,
             PetTime.getActivePlanetName(this),
