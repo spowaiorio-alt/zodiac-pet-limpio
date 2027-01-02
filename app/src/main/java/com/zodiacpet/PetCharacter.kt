@@ -104,6 +104,26 @@ object PetCharacter {
         }
     }
 
+    /** Frase corta propia de cada especie al recibir una caricia. */
+    fun getSpeciesGreeting(context: Context, name: String): String {
+        val species = PetZodiac.getCurrent(context)?.species ?: return "¡Gracias por estar aquí! ⭐"
+        return when {
+            species.contains("Fénix", true) -> "¡Mis plumas brillan cuando estás cerca, $name! 🔥"
+            species.contains("Dragón", true) -> "¡Una chispa de alegría para ti, $name! 🐉"
+            species.contains("Zorro", true) -> "¡Mira cómo se alegra mi colita, $name! 🦊"
+            species.contains("Ballena", true) -> "¡Estoy haciendo burbujas de felicidad, $name! 🫧"
+            species.contains("Axolote", true) -> "¡Mis branquias bailan de alegría, $name! 💗"
+            species.contains("Conejo", true) -> "¡Te dedico mi saltito más feliz, $name! 🐰"
+            species.contains("Ciervo", true) -> "¡Mis astas brillan de alegría al verte, $name! 🌿"
+            species.contains("Gato", true) -> "¡Qué gusto verte! Casi puedo ronronear, $name. 🐱"
+            species.contains("Búho", true) -> "¡Te vi llegar entre las estrellas, $name! 🦉"
+            species.contains("Grifo", true) -> "¡Mis alas están listas para una aventura contigo, $name! 🪽"
+            species.contains("Unicornio", true) -> "¡Un destello mágico solo para ti, $name! 🦄"
+            species.contains("Tortuga", true) -> "¡Siempre tengo tiempo para compartir contigo, $name! 🐢"
+            else -> "¡Me encanta compartir este momento contigo, $name! ✨"
+        }
+    }
+
     fun getReaction(context: Context): String {
 
         val reactions = when (getPersonality(context).id) {
