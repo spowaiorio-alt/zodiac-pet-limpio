@@ -643,10 +643,29 @@ class RoomPreviewView(context: Context) : View(context) {
     private fun drawCompanion(canvas: Canvas, cw: Float, ch: Float, creature: ZodiacCreature) {
         val cx = cw * .55f + roomActionOffsetX
         val cy = ch * .79f + roomActionOffsetY
-        val breathing = sin(idlePhase * Math.PI * 2.0).toFloat()
-        val earTwitch = sin(idlePhase * Math.PI * 4.0).toFloat() * dp(1.8f)
-        val bob = breathing * dp(2.1f)
-        val wingLift = breathing * dp(2.6f)
+        val idleFrequency = when (companionMood) {
+            "excited" -> 1.55
+            "curious" -> 1.3
+            "mystic" -> 0.82
+            "content" -> 0.68
+            else -> 1.0
+        }
+        val breathing = sin(idlePhase * Math.PI * 2.0 * idleFrequency).toFloat()
+        val earMotion = when (companionMood) {
+            "excited" -> 2.7f
+            "curious" -> 2.2f
+            "content" -> 0.8f
+            else -> 1.8f
+        }
+        val earTwitch = sin(idlePhase * Math.PI * 4.0 * idleFrequency).toFloat() * dp(earMotion)
+        val bobAmount = when (companionMood) {
+            "excited" -> 3.3f
+            "content" -> 1.1f
+            "mystic" -> 1.5f
+            else -> 2.1f
+        }
+        val bob = breathing * dp(bobAmount)
+        val wingLift = breathing * dp(if (companionMood == "excited") 3.4f else 2.6f)
         val radius = dp(18f + (companionLevel - 1) * 1.2f)
         canvas.save()
         canvas.translate(0f, bob)
@@ -886,7 +905,9 @@ class RoomPreviewView(context: Context) : View(context) {
         paint.style = Paint.Style.FILL
 
         if (companionMood == "mystic" || companionMood == "curious") {
-            paint.color = if (companionMood == "mystic") Color.rgb(220, 190, 255) else Color.rgb(150, 240, 235)
+            val sparkleAlpha = (150f + 100f * kotlin.math.abs(breathing)).toInt().coerceIn(0, 250)
+            val sparkleColor = if (companionMood == "mystic") Color.rgb(220, 190, 255) else Color.rgb(150, 240, 235)
+            paint.color = Color.argb(sparkleAlpha, Color.red(sparkleColor), Color.green(sparkleColor), Color.blue(sparkleColor))
             val sparkle = dp(if (companionMood == "mystic") 2.2f else 1.6f)
             canvas.drawCircle(cx - radius * 1.12f, cy - radius * 1.05f, sparkle, paint)
             canvas.drawCircle(cx + radius * 1.08f, cy - radius * 1.18f, sparkle * .8f, paint)
