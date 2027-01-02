@@ -1120,7 +1120,8 @@ ${if (event.claimed) "Recompensa ya reclamada esta semana." else if (event.compl
             PetZodiac.getCurrent(this),
             prefs.getString("pet_name", "") ?: "",
             PetNeeds.getStats(this),
-            PetTime.isReducedEffects(this)
+            PetTime.isReducedEffects(this),
+            PetCharacter.getPersonality(this).id
         )
     }
 

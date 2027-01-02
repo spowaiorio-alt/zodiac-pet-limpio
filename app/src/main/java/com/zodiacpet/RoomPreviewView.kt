@@ -226,7 +226,8 @@ class RoomPreviewView(context: Context) : View(context) {
         creature: ZodiacCreature?,
         petName: String,
         stats: PetStats,
-        reducedEffects: Boolean = false
+        reducedEffects: Boolean = false,
+        personalityId: String = "affectionate"
     ) {
         effectsReduced = reducedEffects
         roomName = room.roomName
@@ -260,7 +261,13 @@ class RoomPreviewView(context: Context) : View(context) {
             stats.energy < 25 -> "tired"
             stats.hunger < 20 -> "sad"
             stats.happiness < 30 -> "sad"
-            stats.happiness > 75 -> "excited"
+            stats.happiness > 45 -> when (personalityId) {
+                "playful" -> "excited"
+                "curious" -> "curious"
+                "mysterious" -> "mystic"
+                "calm" -> "content"
+                else -> "happy"
+            }
             else -> "happy"
         }
         invalidate()
@@ -846,15 +853,16 @@ class RoomPreviewView(context: Context) : View(context) {
         // Ojos y expresión simplificados, pero vinculados al estado real.
         paint.color = Color.rgb(38, 28, 57)
         val blinking = idlePhase in .455f.. .49f
-        if (companionMood == "tired" || blinking) {
+        if (companionMood == "tired" || companionMood == "content" || blinking) {
             paint.style = Paint.Style.STROKE
-            paint.strokeWidth = dp(1.8f)
-            canvas.drawLine(cx - radius * .48f, cy - radius * .05f, cx - radius * .2f, cy - radius * .05f, paint)
-            canvas.drawLine(cx + radius * .2f, cy - radius * .05f, cx + radius * .48f, cy - radius * .05f, paint)
+            paint.strokeWidth = dp(if (companionMood == "content") 1.5f else 1.8f)
+            canvas.drawArc(cx - radius * .49f, cy - radius * .22f, cx - radius * .17f, cy + radius * .08f, 15f, 150f, false, paint)
+            canvas.drawArc(cx + radius * .17f, cy - radius * .22f, cx + radius * .49f, cy + radius * .08f, 15f, 150f, false, paint)
             paint.style = Paint.Style.FILL
         } else {
-            canvas.drawCircle(cx - radius * .32f, cy - radius * .12f, dp(1.8f), paint)
-            canvas.drawCircle(cx + radius * .32f, cy - radius * .12f, dp(1.8f), paint)
+            val gaze = if (companionMood == "curious") dp(1.5f) else 0f
+            canvas.drawCircle(cx - radius * .32f + gaze, cy - radius * .12f, dp(1.8f), paint)
+            canvas.drawCircle(cx + radius * .32f + gaze, cy - radius * .12f, dp(1.8f), paint)
         }
         paint.color = Color.rgb(255, 230, 240)
         canvas.drawCircle(cx - radius * .55f, cy + radius * .2f, dp(2.2f), paint)
@@ -865,6 +873,8 @@ class RoomPreviewView(context: Context) : View(context) {
         when (companionMood) {
             "excited" -> canvas.drawArc(cx - dp(4f), cy + dp(1f), cx + dp(4f), cy + dp(8f), 0f, 180f, false, paint)
             "sad" -> canvas.drawArc(cx - dp(4f), cy + dp(4f), cx + dp(4f), cy + dp(10f), 180f, 180f, false, paint)
+            "curious" -> canvas.drawCircle(cx, cy + dp(5f), dp(1.5f), paint)
+            "content" -> canvas.drawArc(cx - dp(4f), cy + dp(2f), cx + dp(4f), cy + dp(9f), 15f, 150f, false, paint)
             else -> canvas.drawLine(cx - dp(3f), cy + dp(5f), cx + dp(3f), cy + dp(5f), paint)
         }
         paint.style = Paint.Style.FILL
@@ -874,6 +884,13 @@ class RoomPreviewView(context: Context) : View(context) {
         paint.strokeWidth = dp(if (companionLevel >= 4) 2f else 1f)
         canvas.drawCircle(cx, cy, radius * 1.18f, paint)
         paint.style = Paint.Style.FILL
+
+        if (companionMood == "mystic" || companionMood == "curious") {
+            paint.color = if (companionMood == "mystic") Color.rgb(220, 190, 255) else Color.rgb(150, 240, 235)
+            val sparkle = dp(if (companionMood == "mystic") 2.2f else 1.6f)
+            canvas.drawCircle(cx - radius * 1.12f, cy - radius * 1.05f, sparkle, paint)
+            canvas.drawCircle(cx + radius * 1.08f, cy - radius * 1.18f, sparkle * .8f, paint)
+        }
 
         paint.textAlign = Paint.Align.CENTER
         paint.typeface = Typeface.create("sans-serif-bold", Typeface.BOLD)
