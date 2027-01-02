@@ -127,6 +127,16 @@ class ZodiacPetView(context: Context) : View(context) {
         canvas.drawCircle(121f, 35f, 3f, paint)
         canvas.drawCircle(75f, 132f, 2.5f, paint)
 
+        // Cada etapa cambia la escala de la criatura sin alterar el marco de rareza.
+        val evolutionScale = when (stage.coerceIn(1, 4)) {
+            1 -> 0.86f
+            2 -> 0.93f
+            3 -> 1.0f
+            else -> 1.045f
+        }
+        canvas.save()
+        canvas.scale(evolutionScale, evolutionScale, 75f, 82f)
+
         // Cola visible detrás del cuerpo
         paint.style = Paint.Style.STROKE
         paint.strokeCap = Paint.Cap.ROUND
@@ -462,6 +472,42 @@ class ZodiacPetView(context: Context) : View(context) {
             canvas.drawCircle(18f, 93f, 2.5f, paint)
             canvas.drawCircle(132f, 52f, 2.5f, paint)
         }
+
+        // Señales visuales de progreso: cada evolución gana un detalle propio.
+        when (stage.coerceIn(1, 4)) {
+            2 -> {
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 2f
+                paint.color = Color.argb(175, 190, 225, 255)
+                canvas.drawArc(48f, 108f, 102f, 132f, 15f, 150f, false, paint)
+                paint.style = Paint.Style.FILL
+                paint.color = Color.WHITE
+                canvas.drawCircle(48f, 112f, 2f, paint)
+                canvas.drawCircle(102f, 112f, 2f, paint)
+            }
+            3 -> {
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 2.2f
+                paint.color = rarityColor
+                canvas.drawArc(20f, 39f, 130f, 137f, 205f, 130f, false, paint)
+                paint.style = Paint.Style.FILL
+                canvas.drawCircle(24f, 88f, 3f, paint)
+                canvas.drawCircle(126f, 88f, 3f, paint)
+            }
+            4 -> {
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 2.4f
+                paint.color = Color.argb(205, Color.red(rarityColor), Color.green(rarityColor), Color.blue(rarityColor))
+                canvas.drawOval(16f, 15f, 134f, 139f, paint)
+                canvas.drawArc(27f, 7f, 123f, 143f, 205f, 130f, false, paint)
+                paint.style = Paint.Style.FILL
+                paint.color = Color.WHITE
+                canvas.drawCircle(75f, 13f, 3f, paint)
+                canvas.drawCircle(23f, 76f, 2.5f, paint)
+                canvas.drawCircle(127f, 76f, 2.5f, paint)
+            }
+        }
+        canvas.restore()
         canvas.restoreToCount(save)
     }
 
