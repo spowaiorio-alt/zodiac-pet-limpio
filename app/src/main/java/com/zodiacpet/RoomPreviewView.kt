@@ -1,6 +1,7 @@
 package com.zodiacpet
 
 import android.content.Context
+import android.animation.ValueAnimator
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
@@ -32,6 +33,8 @@ class RoomPreviewView(context: Context) : View(context) {
     private var companionMood = "happy"
     private var onCompanionTap: (() -> Unit)? = null
     private var companionTouchArmed = false
+    private var affectionProgress = -1f
+    private var affectionAnimator: ValueAnimator? = null
 
     fun setOnCompanionTapListener(listener: (() -> Unit)?) {
         onCompanionTap = listener
@@ -78,8 +81,29 @@ class RoomPreviewView(context: Context) : View(context) {
 
     override fun performClick(): Boolean {
         super.performClick()
+        playAffectionEffect()
         onCompanionTap?.invoke()
         return true
+    }
+
+    private fun playAffectionEffect() {
+        affectionAnimator?.cancel()
+        affectionProgress = 0f
+        affectionAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 680L
+            addUpdateListener {
+                affectionProgress = it.animatedValue as Float
+                invalidate()
+            }
+            start()
+        }
+    }
+
+    override fun onDetachedFromWindow() {
+        affectionAnimator?.cancel()
+        affectionAnimator = null
+        affectionProgress = -1f
+        super.onDetachedFromWindow()
     }
 
     private fun dp(value: Float) = value * density
@@ -307,6 +331,9 @@ class RoomPreviewView(context: Context) : View(context) {
 
         // La criatura activa descansa en su alfombra, dentro de su propio hogar.
         companion?.let { drawCompanion(canvas, cw, ch, it) }
+        if (affectionProgress >= 0f && companion != null) {
+            drawAffectionEffect(canvas, cw, ch)
+        }
 
         // Nombre del refugio y mundo actual.
         paint.typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
@@ -454,6 +481,34 @@ class RoomPreviewView(context: Context) : View(context) {
         paint.textSize = dp(7f)
         paint.color = Color.rgb(224, 216, 255)
         canvas.drawText(creature.species, cx, cy + radius * 2.05f, paint)
+        paint.textAlign = Paint.Align.LEFT
+    }
+
+    private fun drawAffectionEffect(canvas: Canvas, cw: Float, ch: Float) {
+        val progress = affectionProgress.coerceIn(0f, 1f)
+        val cx = cw * .55f
+        val cy = ch * .79f
+        val alpha = ((1f - progress) * 245f).toInt().coerceIn(0, 245)
+        paint.textAlign = Paint.Align.CENTER
+        paint.typeface = Typeface.create("sans-serif", Typeface.BOLD)
+        paint.textSize = dp(15f)
+        paint.color = Color.argb(alpha, 255, 137, 190)
+        for (i in 0..2) {
+            val spread = (i - 1) * 18f
+            val x = cx + dp(spread + spread * .18f * progress)
+            val y = cy - dp(24f + 30f * progress + (i % 2) * 5f)
+            canvas.drawText("♥", x, y, paint)
+        }
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = dp(1.4f)
+        paint.color = Color.argb(alpha, 255, 230, 170)
+        val sparkleY = cy - dp(42f + 22f * progress)
+        for (i in 0..1) {
+            val sparkleX = cx + dp(if (i == 0) -35f else 35f)
+            canvas.drawLine(sparkleX - dp(3f), sparkleY, sparkleX + dp(3f), sparkleY, paint)
+            canvas.drawLine(sparkleX, sparkleY - dp(3f), sparkleX, sparkleY + dp(3f), paint)
+        }
+        paint.style = Paint.Style.FILL
         paint.textAlign = Paint.Align.LEFT
     }
 }
