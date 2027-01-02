@@ -326,8 +326,11 @@ class FloatingPetService : Service() {
 
     private fun onPetTouched() {
 
+        val previousBondLevel = PetBond.bondLevel(this)
         PetNeeds.pet(this)
         PetBond.record(this, "Una caricia a la mascota flotante")
+        val currentBondLevel = PetBond.bondLevel(this)
+        val bondLevelReached = currentBondLevel > previousBondLevel
         val progressUpdate = PetProgress.recordAction(this, PetProgress.PET)
 
         lastInteraction = System.currentTimeMillis()
@@ -362,6 +365,7 @@ class FloatingPetService : Service() {
         }
         if (progressUpdate.coinsEarned > 0) rewardMessages.add("+${progressUpdate.coinsEarned} monedas")
         if (progressUpdate.experienceEarned > 0) rewardMessages.add("+${progressUpdate.experienceEarned} XP")
+        if (bondLevelReached) rewardMessages.add("💗 ¡El vínculo con $petName alcanzó el nivel $currentBondLevel!")
         val rewardMessage = rewardMessages.takeIf { it.isNotEmpty() }?.joinToString(" · ")
         showMessage(listOfNotNull("$message $speciesMessage $reaction", rewardMessage).joinToString("\n"))
     }
