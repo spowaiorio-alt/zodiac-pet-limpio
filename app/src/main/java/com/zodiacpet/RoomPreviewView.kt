@@ -35,6 +35,7 @@ class RoomPreviewView(context: Context) : View(context) {
     private var companionName = ""
     private var companionLevel = 1
     private var companionMood = "happy"
+    private var effectsReduced = false
     private var onCompanionTap: (() -> Unit)? = null
     private var onRoomObjectTap: ((String) -> Unit)? = null
     private var companionTouchArmed = false
@@ -60,6 +61,7 @@ class RoomPreviewView(context: Context) : View(context) {
     }
 
     fun animateRoomInteraction(objectId: String) {
+        if (effectsReduced) return
         val targetX = when (objectId) {
             "bed" -> dp(86.7f)
             "crystal" -> dp(-10.2f)
@@ -163,6 +165,11 @@ class RoomPreviewView(context: Context) : View(context) {
     }
 
     private fun playAffectionEffect() {
+        if (effectsReduced) {
+            affectionProgress = -1f
+            invalidate()
+            return
+        }
         affectionAnimator?.cancel()
         affectionProgress = 0f
         affectionAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
@@ -196,7 +203,7 @@ class RoomPreviewView(context: Context) : View(context) {
     }
 
     private fun startIdleAnimationIfNeeded() {
-        if (!isAttachedToWindow || companion == null || idleAnimator != null) return
+        if (!isAttachedToWindow || companion == null || effectsReduced || idleAnimator != null) return
         idleAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = 3600L
             repeatCount = ValueAnimator.INFINITE
@@ -218,8 +225,10 @@ class RoomPreviewView(context: Context) : View(context) {
         period: String,
         creature: ZodiacCreature?,
         petName: String,
-        stats: PetStats
+        stats: PetStats,
+        reducedEffects: Boolean = false
     ) {
+        effectsReduced = reducedEffects
         roomName = room.roomName
         decoration = room.decoration
         accessory = room.accessory
@@ -228,7 +237,7 @@ class RoomPreviewView(context: Context) : View(context) {
         dayPeriod = period
         companion = creature
         companionName = petName
-        if (creature == null) {
+        if (creature == null || effectsReduced) {
             idleAnimator?.cancel()
             idleAnimator = null
             idlePhase = 0f
