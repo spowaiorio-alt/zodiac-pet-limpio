@@ -329,6 +329,8 @@ class FloatingPetService : Service() {
     private fun animatePet() {
 
         if (!::petView.isInitialized) return
+        petView.stopIdleMotion()
+
 
         petView.animate().cancel()
 
@@ -356,6 +358,8 @@ class FloatingPetService : Service() {
     private fun breathePet() {
 
         if (!::petView.isInitialized) return
+        petView.stopIdleMotion()
+
 
         petView.animate().cancel()
 
@@ -425,6 +429,8 @@ class FloatingPetService : Service() {
     private fun celebratePet() {
 
         if (!::petView.isInitialized) return
+        petView.stopIdleMotion()
+
 
         petView.animate().cancel()
 
@@ -454,6 +460,8 @@ class FloatingPetService : Service() {
     private fun encouragePet() {
 
         if (!::petView.isInitialized) return
+        petView.stopIdleMotion()
+
 
         petView.animate().cancel()
 
@@ -748,6 +756,7 @@ class FloatingPetService : Service() {
         handler.removeCallbacks(reactionResetTask)
 
         if (::petView.isInitialized) {
+            petView.stopIdleMotion()
             petView.animate().cancel()
 
             try {
