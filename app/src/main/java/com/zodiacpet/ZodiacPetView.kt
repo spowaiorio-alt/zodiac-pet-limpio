@@ -476,9 +476,45 @@ class ZodiacPetView(context: Context) : View(context) {
             close()
         }
         canvas.drawPath(ears, paint)
-        paint.color = lighten(base, 65)
-        canvas.drawOval(46f, 34f, 56f, 53f, paint)
-        canvas.drawOval(94f, 34f, 104f, 53f, paint)
+        // Interior de orejas y penachos: solo aparecen donde corresponde a la anatomía.
+        when {
+            species.contains("Conejito", true) -> {
+                paint.color = Color.rgb(245, 155, 185)
+                canvas.drawOval(43f + earSway * 0.35f, 27f, 53f + earSway, 51f, paint)
+                canvas.drawOval(97f - earSway, 27f, 107f - earSway * 0.35f, 51f, paint)
+            }
+            species.contains("Gatito", true) || species.contains("Zorrito", true) || species.contains("Zorro", true) -> {
+                paint.color = lighten(base, 65)
+                val innerLeft = Path().apply {
+                    moveTo(45f, 48f); lineTo(45f + earSway, 27f); lineTo(57f, 49f); close()
+                }
+                val innerRight = Path().apply {
+                    moveTo(93f, 49f); lineTo(105f - earSway, 27f); lineTo(105f, 48f); close()
+                }
+                canvas.drawPath(innerLeft, paint)
+                canvas.drawPath(innerRight, paint)
+                paint.color = Color.rgb(245, 170, 190)
+                canvas.drawCircle(49f + earSway * 0.4f, 43f, 2f, paint)
+                canvas.drawCircle(101f - earSway * 0.4f, 43f, 2f, paint)
+            }
+            species.contains("Ciervo", true) -> {
+                paint.color = Color.rgb(225, 175, 145)
+                canvas.drawOval(45f, 34f, 54f, 51f, paint)
+                canvas.drawOval(96f, 34f, 105f, 51f, paint)
+            }
+            species.contains("Búho", true) || species.contains("Grifo", true) -> {
+                paint.color = lighten(base, 72)
+                val featherTufts = Path().apply {
+                    moveTo(42f, 51f); cubicTo(34f, 34f, 39f, 25f, 49f, 43f)
+                    moveTo(108f, 51f); cubicTo(116f, 34f, 111f, 25f, 101f, 43f)
+                }
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 3f
+                paint.strokeCap = Paint.Cap.ROUND
+                canvas.drawPath(featherTufts, paint)
+                paint.style = Paint.Style.FILL
+            }
+        }
 
         // Respiración sutil: el cuerpo se expande y relaja durante el gesto de reposo.
         val breathing = motionPhase * 0.018f
