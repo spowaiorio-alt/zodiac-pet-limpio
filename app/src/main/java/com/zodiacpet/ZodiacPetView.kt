@@ -394,7 +394,7 @@ class ZodiacPetView(context: Context) : View(context) {
         if (rarity == "Legendaria" || rarity == "Celestial") {
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = 1.2f
-            paint.color = Color.argb(150, rarityColor)
+            paint.color = Color.argb(150, Color.red(rarityColor), Color.green(rarityColor), Color.blue(rarityColor))
             canvas.drawCircle(75f, 76f, 59f, paint)
             canvas.drawCircle(75f, 76f, 64f, paint)
             paint.style = Paint.Style.FILL
