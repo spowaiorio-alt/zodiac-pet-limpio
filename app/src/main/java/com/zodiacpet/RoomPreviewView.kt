@@ -127,6 +127,48 @@ class RoomPreviewView(context: Context) : View(context) {
         paint.color = Color.rgb(69, 157, 113)
         canvas.drawRect(dp(45f), dp(111f), dp(49f), dp(143f), paint)
 
+        // Elementos arquitectónicos propios de cada estilo de habitación.
+        when {
+            garden -> {
+                // Maceta con flores luminosas junto a la ventana.
+                paint.color = Color.rgb(115, 75, 59)
+                canvas.drawRoundRect(RectF(dp(91f), dp(135f), dp(119f), dp(158f)), dp(5f), dp(5f), paint)
+                paint.color = Color.rgb(83, 194, 132)
+                canvas.drawLine(dp(105f), dp(139f), dp(105f), dp(112f), paint)
+                canvas.drawLine(dp(105f), dp(128f), dp(94f), dp(116f), paint)
+                canvas.drawLine(dp(105f), dp(126f), dp(116f), dp(113f), paint)
+                paint.color = Color.rgb(255, 183, 219)
+                canvas.drawCircle(dp(105f), dp(108f), dp(7f), paint)
+                paint.color = Color.rgb(255, 225, 150)
+                canvas.drawCircle(dp(105f), dp(108f), dp(2.5f), paint)
+            }
+            palace -> {
+                // Columnas y capiteles de cristal para el palacio.
+                paint.color = Color.rgb(206, 176, 239)
+                canvas.drawRoundRect(RectF(dp(91f), dp(35f), dp(101f), dp(150f)), dp(4f), dp(4f), paint)
+                canvas.drawRoundRect(RectF(dp(88f), dp(34f), dp(104f), dp(42f)), dp(3f), dp(3f), paint)
+                canvas.drawRoundRect(RectF(dp(262f), dp(35f), dp(272f), dp(150f)), dp(4f), dp(4f), paint)
+                canvas.drawRoundRect(RectF(dp(259f), dp(34f), dp(275f), dp(42f)), dp(3f), dp(3f), paint)
+                paint.color = Color.argb(130, 255, 255, 255)
+                canvas.drawLine(dp(96f), dp(48f), dp(96f), dp(137f), paint)
+                canvas.drawLine(dp(267f), dp(48f), dp(267f), dp(137f), paint)
+            }
+            cosmic -> {
+                // Pequeño telescopio junto al ventanal del observatorio.
+                paint.color = Color.rgb(213, 184, 255)
+                paint.strokeWidth = dp(5f)
+                canvas.drawLine(dp(288f), dp(107f), dp(303f), dp(72f), paint)
+                paint.strokeWidth = dp(2f)
+                canvas.drawLine(dp(303f), dp(72f), dp(315f), dp(112f), paint)
+                canvas.drawLine(dp(303f), dp(72f), dp(282f), dp(112f), paint)
+                paint.strokeWidth = dp(1f)
+                paint.color = Color.rgb(117, 205, 255)
+                canvas.drawRoundRect(RectF(dp(281f), dp(55f), dp(312f), dp(69f)), dp(6f), dp(6f), paint)
+                paint.color = Color.rgb(255, 220, 153)
+                canvas.drawCircle(dp(310f), dp(62f), dp(5f), paint)
+            }
+        }
+
         // Alfombra central.
         paint.color = Color.argb(175, 118, 76, 177)
         canvas.drawOval(RectF(cw * .28f, ch * .72f, cw * .79f, ch * .98f), paint)
