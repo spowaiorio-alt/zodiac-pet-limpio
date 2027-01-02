@@ -4,6 +4,7 @@ package com.zodiacpet
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -17,6 +18,7 @@ import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
@@ -27,6 +29,10 @@ class MainActivity : Activity() {
     private val requestOverlayCode = 501
 
     private lateinit var statsText: TextView
+    private lateinit var hungerBar: ProgressBar
+    private lateinit var energyBar: ProgressBar
+    private lateinit var happinessBar: ProgressBar
+    private lateinit var affectionBar: ProgressBar
     private lateinit var nameInput: EditText
     private lateinit var rewardText: TextView
     private lateinit var inventoryText: TextView
@@ -260,6 +266,23 @@ class MainActivity : Activity() {
             elevation = 5f
         }
 
+        val needsPanel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(18, 14, 18, 16)
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.rgb(43, 35, 78), Color.rgb(27, 25, 58))
+            ).apply {
+                cornerRadius = 22f
+                setStroke(1, Color.rgb(104, 88, 158))
+            }
+            elevation = 4f
+        }
+        hungerBar = makeNeedBar(needsPanel, "🍎 Hambre satisfecha", Color.rgb(255, 177, 91))
+        energyBar = makeNeedBar(needsPanel, "⚡ Energía", Color.rgb(111, 205, 255))
+        happinessBar = makeNeedBar(needsPanel, "💜 Felicidad", Color.rgb(222, 139, 255))
+        affectionBar = makeNeedBar(needsPanel, "💖 Afecto", Color.rgb(255, 133, 184))
+
         val careTitle = makeTitle("💜 CUIDADOS")
 
         val feedButton = makeButton("🍎 ALIMENTAR") {
@@ -416,6 +439,7 @@ class MainActivity : Activity() {
         // Panel principal: la criatura y su progreso aparecen antes que los menús.
         layout.addView(statsTitle)
         layout.addView(statsText)
+        layout.addView(needsPanel)
         layout.addView(startButton)
 
         layout.addView(nameInput)
@@ -975,13 +999,37 @@ ${if (event.claimed) "Recompensa ya reclamada esta semana." else if (event.compl
             ⭐ Nivel: ${stats.level}
             ✨ Experiencia: ${stats.experience} / 500
 
-            🍎 Hambre satisfecha: ${stats.hunger}%
-            ⚡ Energía: ${stats.energy}%
-            💜 Felicidad: ${stats.happiness}%
-            💖 Afecto: ${stats.affection}%
-
             🌟 Monedas estelares: ${stats.coins}
         """.trimIndent()
+
+        hungerBar.progress = stats.hunger.coerceIn(0, 100)
+        energyBar.progress = stats.energy.coerceIn(0, 100)
+        happinessBar.progress = stats.happiness.coerceIn(0, 100)
+        affectionBar.progress = stats.affection.coerceIn(0, 100)
+    }
+
+    private fun makeNeedBar(parent: LinearLayout, label: String, color: Int): ProgressBar {
+        val title = TextView(this).apply {
+            text = label
+            textSize = 13f
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            setTextColor(Color.rgb(240, 235, 255))
+            setPadding(0, 8, 0, 3)
+        }
+        val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            progress = 0
+            progressTintList = ColorStateList.valueOf(color)
+            progressBackgroundTintList = ColorStateList.valueOf(Color.rgb(65, 58, 91))
+            minimumHeight = 12
+        }
+        parent.addView(title, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+        parent.addView(bar, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 18
+        ).apply { bottomMargin = 4 })
+        return bar
     }
 
     private fun refreshInventory() {
