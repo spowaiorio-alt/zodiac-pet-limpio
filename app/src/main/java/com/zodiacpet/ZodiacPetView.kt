@@ -1,5 +1,6 @@
 package com.zodiacpet
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -8,7 +9,9 @@ import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import android.view.View
+import android.view.animation.LinearInterpolator
 import kotlin.math.min
+import kotlin.math.sin
 
 /** Mascota vectorial nativa: dibujo ligero, sin imágenes externas ni dependencias. */
 class ZodiacPetView(context: Context) : View(context) {
@@ -22,6 +25,8 @@ class ZodiacPetView(context: Context) : View(context) {
     private var stage = 1
     private var hasCreature = false
     private var eyesClosed = false
+    private var motionPhase = 0f
+    private var motionAnimator: ValueAnimator? = null
 
     fun setCreatureData(creature: ZodiacCreature?, evolutionStage: Int, mood: String, roomAccessory: String, cosmetic: String) {
         hasCreature = creature != null
@@ -39,6 +44,34 @@ class ZodiacPetView(context: Context) : View(context) {
 
     fun setReaction(mood: String) {
         expression = mood
+        invalidate()
+    }
+
+    /** Movimiento secundario de alas y cola, sincronizado con la personalidad evolutiva. */
+    fun playIdleMotion(branchId: String) {
+        motionAnimator?.cancel()
+        val duration = when (branchId) {
+            "flame", "adventurer", "champion" -> 520L
+            "tide", "dreamkeeper", "guardian" -> 1050L
+            else -> 780L
+        }
+        motionAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            this.duration = duration
+            repeatCount = 1
+            repeatMode = ValueAnimator.REVERSE
+            interpolator = LinearInterpolator()
+            addUpdateListener { animator ->
+                motionPhase = sin((animator.animatedValue as Float) * Math.PI).toFloat()
+                invalidate()
+            }
+            start()
+        }
+    }
+
+    fun stopIdleMotion() {
+        motionAnimator?.cancel()
+        motionAnimator = null
+        motionPhase = 0f
         invalidate()
     }
 
@@ -100,26 +133,40 @@ class ZodiacPetView(context: Context) : View(context) {
         paint.strokeWidth = 13f
         paint.color = base
         val tail = Path().apply { moveTo(99f, 103f); cubicTo(139f, 112f, 132f, 69f, 111f, 78f) }
+        canvas.save()
+        canvas.rotate(motionPhase * 22f, 105f, 90f)
         canvas.drawPath(tail, paint)
         paint.strokeWidth = 3f
         paint.color = light
         canvas.drawPath(tail, paint)
+        canvas.restore()
 
         // Alas para criaturas aladas y evoluciones avanzadas
         if (species.contains("Fénix", true) || species.contains("Dragón", true) || stage >= 3) {
             paint.style = Paint.Style.FILL
             paint.color = lighten(base, 25)
+            canvas.save()
+            canvas.rotate(-motionPhase * 19f, 48f, 70f)
             val wing = Path().apply { moveTo(47f, 80f); cubicTo(12f, 46f, 20f, 27f, 55f, 57f); close() }
             canvas.drawPath(wing, paint)
             val wing2 = Path().apply { moveTo(103f, 80f); cubicTo(138f, 46f, 130f, 27f, 95f, 57f); close() }
-            canvas.drawPath(wing2, paint)
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = 1.8f
             paint.color = Color.argb(210, 255, 245, 220)
             canvas.drawLine(39f, 65f, 51f, 69f, paint)
-            canvas.drawLine(111f, 65f, 99f, 69f, paint)
             canvas.drawLine(34f, 54f, 48f, 62f, paint)
+            canvas.restore()
+            canvas.save()
+            canvas.rotate(motionPhase * 19f, 102f, 70f)
+            paint.style = Paint.Style.FILL
+            paint.color = lighten(base, 25)
+            canvas.drawPath(wing2, paint)
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 1.8f
+            paint.color = Color.argb(210, 255, 245, 220)
+            canvas.drawLine(111f, 65f, 99f, 69f, paint)
             canvas.drawLine(116f, 54f, 102f, 62f, paint)
+            canvas.restore()
             paint.style = Paint.Style.FILL
         }
 
