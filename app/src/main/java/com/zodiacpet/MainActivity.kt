@@ -174,6 +174,16 @@ class MainActivity : Activity() {
             setPadding(10, 8, 10, 8)
         }
         roomPreview = RoomPreviewView(this)
+        roomPreview.setOnCompanionTapListener {
+            val creature = PetZodiac.getCurrent(this)
+            if (creature != null) {
+                PetNeeds.pet(this)
+                refreshAll()
+                val companionLabel = prefs.getString("pet_name", "")?.takeIf { it.isNotBlank() }
+                    ?: creature.species
+                Toast.makeText(this, "💗 $companionLabel recibió una caricia.", Toast.LENGTH_SHORT).show()
+            }
+        }
         val roomButton = makeButton("🎨 PERSONALIZAR HABITACIÓN") { showDecorationDialog() }
         val accessoryButton = makeButton("👑 ELEGIR ACCESORIO") { showAccessoryDialog() }
 
