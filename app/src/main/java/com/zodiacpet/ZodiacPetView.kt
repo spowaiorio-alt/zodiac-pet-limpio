@@ -24,6 +24,7 @@ class ZodiacPetView(context: Context) : View(context) {
     private var accessory = ""
     private var aura = ""
     private var stage = 1
+    private var branchId = "cosmic"
     private var hasCreature = false
     private var eyesClosed = false
     private var motionPhase = 0f
@@ -36,6 +37,8 @@ class ZodiacPetView(context: Context) : View(context) {
             colorName = it.color
             element = it.element
             rarity = it.rarity
+            val prefs = context.getSharedPreferences("zodiac_pet_data", Context.MODE_PRIVATE)
+            branchId = prefs.getString("evolution_branch_${it.id}", prefs.getString("evolution_branch", "cosmic")) ?: "cosmic"
         }
         stage = evolutionStage
         expression = mood
@@ -499,6 +502,9 @@ class ZodiacPetView(context: Context) : View(context) {
         }
         paint.style = Paint.Style.FILL
 
+        // La tercera etapa revela una identidad visual ligada a la personalidad elegida.
+        drawEvolutionBranch(canvas, base, elementColor)
+
         // Accesorios sencillos dibujados, sin depender de glifos
         if (accessory == "Corona de estrellas" || stage >= 4) {
             paint.color = Color.rgb(255, 211, 92)
@@ -584,6 +590,131 @@ class ZodiacPetView(context: Context) : View(context) {
         }
         canvas.restore()
         canvas.restoreToCount(save)
+    }
+
+    /** Insignias y rasgos propios de cada camino evolutivo. */
+    private fun drawEvolutionBranch(canvas: Canvas, base: Int, elementColor: Int) {
+        paint.style = Paint.Style.FILL
+        paint.strokeCap = Paint.Cap.ROUND
+        paint.strokeJoin = Paint.Join.ROUND
+        when (branchId) {
+            "guardian" -> {
+                paint.color = Color.rgb(255, 135, 180)
+                val heart = Path().apply {
+                    moveTo(75f, 124f); cubicTo(54f, 110f, 59f, 99f, 69f, 103f)
+                    cubicTo(73f, 104f, 75f, 108f, 75f, 108f)
+                    cubicTo(84f, 97f, 99f, 104f, 91f, 115f); close()
+                }
+                canvas.drawPath(heart, paint)
+                paint.color = Color.WHITE
+                canvas.drawCircle(70f, 108f, 1.7f, paint)
+            }
+            "adventurer" -> {
+                paint.color = Color.rgb(255, 205, 95)
+                val compass = Path().apply {
+                    moveTo(75f, 111f); lineTo(80f, 121f); lineTo(75f, 118f)
+                    lineTo(70f, 121f); close()
+                }
+                canvas.drawPath(compass, paint)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 1.8f
+                canvas.drawArc(59f, 105f, 91f, 133f, 205f, 130f, false, paint)
+            }
+            "star_seeker" -> {
+                paint.color = Color.rgb(165, 220, 255)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 1.7f
+                canvas.drawArc(35f, 26f, 115f, 126f, 205f, 235f, false, paint)
+                paint.style = Paint.Style.FILL
+                canvas.drawCircle(42f, 43f, 3f, paint)
+                canvas.drawCircle(111f, 87f, 2.5f, paint)
+                canvas.drawCircle(75f, 127f, 2f, paint)
+            }
+            "nurturer" -> {
+                paint.color = Color.rgb(125, 215, 145)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 2.5f
+                val vine = Path().apply {
+                    moveTo(39f, 111f); cubicTo(29f, 91f, 40f, 82f, 35f, 67f)
+                    moveTo(111f, 111f); cubicTo(121f, 91f, 110f, 82f, 115f, 67f)
+                }
+                canvas.drawPath(vine, paint)
+                paint.style = Paint.Style.FILL
+                val leaf = Path().apply {
+                    moveTo(35f, 82f); cubicTo(20f, 70f, 24f, 62f, 40f, 70f); close()
+                    moveTo(115f, 82f); cubicTo(130f, 70f, 126f, 62f, 110f, 70f); close()
+                }
+                canvas.drawPath(leaf, paint)
+            }
+            "champion" -> {
+                paint.color = Color.rgb(255, 195, 75)
+                val crest = Path().apply {
+                    moveTo(59f, 116f); lineTo(75f, 108f); lineTo(91f, 116f)
+                    lineTo(87f, 129f); lineTo(75f, 135f); lineTo(63f, 129f); close()
+                }
+                canvas.drawPath(crest, paint)
+                paint.color = Color.WHITE
+                canvas.drawCircle(75f, 120f, 2.5f, paint)
+            }
+            "dreamkeeper" -> {
+                paint.color = Color.rgb(175, 175, 255)
+                canvas.drawCircle(112f, 45f, 9f, paint)
+                paint.color = base
+                canvas.drawCircle(116f, 41f, 8f, paint)
+                paint.color = Color.rgb(225, 220, 255)
+                canvas.drawCircle(39f, 119f, 2f, paint)
+            }
+            "flame" -> {
+                paint.color = Color.rgb(255, 150, 65)
+                val flame = Path().apply {
+                    moveTo(75f, 132f); cubicTo(57f, 118f, 72f, 112f, 69f, 101f)
+                    cubicTo(88f, 114f, 91f, 121f, 75f, 132f); close()
+                }
+                canvas.drawPath(flame, paint)
+                paint.color = Color.rgb(255, 225, 130)
+                canvas.drawCircle(75f, 122f, 3f, paint)
+            }
+            "tide" -> {
+                paint.color = Color.rgb(105, 210, 255)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 3f
+                canvas.drawArc(18f, 77f, 39f, 109f, 245f, 210f, false, paint)
+                canvas.drawArc(111f, 77f, 132f, 109f, 85f, 210f, false, paint)
+                paint.style = Paint.Style.FILL
+                canvas.drawCircle(30f, 115f, 2.5f, paint)
+                canvas.drawCircle(120f, 115f, 2.5f, paint)
+            }
+            "grove" -> {
+                paint.color = Color.rgb(125, 210, 125)
+                val sprout = Path().apply {
+                    moveTo(75f, 128f); lineTo(75f, 111f)
+                    moveTo(75f, 119f); cubicTo(57f, 104f, 55f, 119f, 72f, 123f)
+                    moveTo(75f, 116f); cubicTo(93f, 100f, 96f, 115f, 78f, 122f)
+                }
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 3f
+                canvas.drawPath(sprout, paint)
+            }
+            "breeze" -> {
+                paint.color = Color.rgb(185, 230, 255)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 2.4f
+                canvas.drawArc(14f, 91f, 54f, 125f, 195f, 150f, false, paint)
+                canvas.drawArc(96f, 91f, 136f, 125f, 195f, 150f, false, paint)
+                canvas.drawLine(52f, 124f, 62f, 119f, paint)
+                canvas.drawLine(98f, 119f, 108f, 124f, paint)
+            }
+            else -> {
+                paint.color = elementColor
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 1.8f
+                canvas.drawArc(27f, 18f, 123f, 139f, 210f, 120f, false, paint)
+                paint.style = Paint.Style.FILL
+                canvas.drawCircle(34f, 49f, 2.5f, paint)
+                canvas.drawCircle(116f, 105f, 2.5f, paint)
+            }
+        }
+        paint.style = Paint.Style.FILL
     }
 
     private fun creatureColor(): Int = when (colorName.lowercase()) {
