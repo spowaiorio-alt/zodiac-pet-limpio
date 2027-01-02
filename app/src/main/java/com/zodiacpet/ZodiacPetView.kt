@@ -628,17 +628,38 @@ class ZodiacPetView(context: Context) : View(context) {
             canvas.drawArc(85f, 66f, 103f, 81f, 15f, 150f, false, paint)
             paint.style = Paint.Style.FILL
         } else {
-            canvas.drawOval(48f, 65f, 65f, 84f, paint)
-            canvas.drawOval(85f, 65f, 102f, 84f, paint)
-            paint.color = Color.WHITE
-            canvas.drawCircle(54f, 69f, 4f, paint)
-            canvas.drawCircle(91f, 69f, 4f, paint)
-            paint.color = Color.argb(190, 150, 220, 255)
             val gazeOffset = when (expression) {
                 "excited" -> -1.2f
                 "sad" -> 1.2f
                 else -> 0f
             }
+            when {
+                species.contains("Búho", true) -> {
+                    // El búho tiene discos oculares amplios y una mirada nocturna.
+                    paint.color = Color.argb(235, 255, 242, 205)
+                    canvas.drawOval(44f, 61f, 68f, 88f, paint)
+                    canvas.drawOval(82f, 61f, 106f, 88f, paint)
+                    paint.color = Color.rgb(42, 35, 72)
+                    canvas.drawCircle(57f + gazeOffset, 75f, 7f, paint)
+                    canvas.drawCircle(95f + gazeOffset, 75f, 7f, paint)
+                }
+                species.contains("Gatito", true) || species.contains("Zorrito", true) || species.contains("Zorro", true) -> {
+                    // Felinos y zorros conservan pupilas verticales características.
+                    canvas.drawOval(51f, 64f, 62f, 85f, paint)
+                    canvas.drawOval(88f, 64f, 99f, 85f, paint)
+                    paint.color = Color.WHITE
+                    canvas.drawCircle(54f, 69f, 2.8f, paint)
+                    canvas.drawCircle(91f, 69f, 2.8f, paint)
+                }
+                else -> {
+                    canvas.drawOval(48f, 65f, 65f, 84f, paint)
+                    canvas.drawOval(85f, 65f, 102f, 84f, paint)
+                    paint.color = Color.WHITE
+                    canvas.drawCircle(54f, 69f, 4f, paint)
+                    canvas.drawCircle(91f, 69f, 4f, paint)
+                }
+            }
+            paint.color = Color.argb(190, 150, 220, 255)
             canvas.drawCircle(58f + gazeOffset, 79f, 2f, paint)
             canvas.drawCircle(95f + gazeOffset, 79f, 2f, paint)
         }
