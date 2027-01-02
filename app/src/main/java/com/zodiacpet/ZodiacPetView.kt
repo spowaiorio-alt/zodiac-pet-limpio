@@ -106,15 +106,41 @@ class ZodiacPetView(context: Context) : View(context) {
             else -> Color.rgb(225, 220, 255)
         }
 
-        // Aura y órbita exterior
+        // Aura cromática: cada rareza irradia su propio color y presencia.
+        val glowAlpha = when (rarity) {
+            "Celestial" -> 145
+            "Legendaria" -> 125
+            "Épica" -> 108
+            "Rara" -> 92
+            "Poco común" -> 78
+            else -> 58
+        }
         paint.style = Paint.Style.FILL
-        paint.shader = RadialGradient(75f, 76f, 72f, intArrayOf(Color.argb(105, 170, 125, 255), Color.argb(0, 80, 50, 160)), null, Shader.TileMode.CLAMP)
+        paint.shader = RadialGradient(
+            75f, 76f, 72f,
+            intArrayOf(
+                Color.argb(glowAlpha, Color.red(rarityColor), Color.green(rarityColor), Color.blue(rarityColor)),
+                Color.argb(glowAlpha / 3, Color.red(rarityColor), Color.green(rarityColor), Color.blue(rarityColor)),
+                Color.TRANSPARENT
+            ),
+            floatArrayOf(0f, 0.58f, 1f),
+            Shader.TileMode.CLAMP
+        )
         canvas.drawCircle(75f, 76f, 72f, paint)
         paint.shader = null
+        // La etapa avanzada amplía la presencia del halo sin alterar el tamaño táctil.
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = if (rarity == "Celestial") 3.5f else 2.2f
         paint.color = rarityColor
         canvas.drawOval(12f, 22f, 138f, 128f, paint)
+        if (stage >= 3) {
+            paint.strokeWidth = if (stage == 4) 1.8f else 1.2f
+            paint.color = Color.argb(if (stage == 4) 190 else 125,
+                Color.red(rarityColor), Color.green(rarityColor), Color.blue(rarityColor))
+            canvas.drawOval(16f, 26f, 134f, 124f, paint)
+        }
+        paint.style = Paint.Style.FILL
+        paint.color = rarityColor
         canvas.drawCircle(18f, 47f, 3f, paint)
         canvas.drawCircle(128f, 103f, 3f, paint)
 
