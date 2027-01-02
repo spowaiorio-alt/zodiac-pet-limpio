@@ -481,6 +481,8 @@ class RoomPreviewView(context: Context) : View(context) {
         paint.textSize = dp(7f)
         paint.color = Color.rgb(224, 216, 255)
         canvas.drawText(creature.species, cx, cy + radius * 2.05f, paint)
+        paint.textAlign = Paint.Align.LEFT
+    }
 
     private fun drawAffectionEffect(canvas: Canvas, cw: Float, ch: Float) {
         val progress = affectionProgress.coerceIn(0f, 1f)
@@ -507,8 +509,6 @@ class RoomPreviewView(context: Context) : View(context) {
             canvas.drawLine(sparkleX, sparkleY - dp(3f), sparkleX, sparkleY + dp(3f), paint)
         }
         paint.style = Paint.Style.FILL
-        paint.textAlign = Paint.Align.LEFT
-    }
         paint.textAlign = Paint.Align.LEFT
     }
 }
