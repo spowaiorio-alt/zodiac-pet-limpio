@@ -665,10 +665,16 @@ class ZodiacPetView(context: Context) : View(context) {
         canvas.drawOval(36f, 47f, 91f, 104f, paint)
         paint.shader = null
 
-        // Mejillas, ojos y expresión
-        paint.color = Color.argb(105, 255, 125, 170)
-        canvas.drawCircle(48f, 88f, 8f, paint)
-        canvas.drawCircle(102f, 88f, 8f, paint)
+        // Mejillas expresivas: el tono acompaña el estado emocional actual.
+        val cheekColor = when (expression) {
+            "excited" -> Color.argb(155, 255, 105, 155)
+            "sad" -> Color.argb(65, 125, 175, 255)
+            "tired", "sleep" -> Color.argb(75, 155, 145, 205)
+            else -> Color.argb(105, 255, 125, 170)
+        }
+        paint.color = cheekColor
+        canvas.drawCircle(48f, 88f, if (expression == "excited") 9f else 8f, paint)
+        canvas.drawCircle(102f, 88f, if (expression == "excited") 9f else 8f, paint)
         val sleepy = expression == "sleep" || expression == "tired" || eyesClosed
         paint.color = Color.rgb(35, 28, 65)
         if (sleepy) {
